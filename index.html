@@ -2,201 +2,477 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MODULO CITAS | Castillo Grande</title>
+    <title>MODULO CITAS | C.S. Castillo Grande</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
             --primary: #4f46e5;
-            --primary-light: #eef2ff;
-            --accent-kids: #ff6b81;
+            --primary-2: #7c3aed;
+            --accent-cyan: #06b6d4;
+            --accent-pink: #ec4899;
             --secondary: #10b981;
             --warning: #f59e0b;
             --danger: #ef4444;
-            --card: rgba(255, 255, 255, 0.96);
-            --anemia-bg: #fff1f2;
-            --anemia-border: #fda4af;
-            --kids-soft-bg: #f3f8fe;
-            --text-dark: #2c3e50;
-            --border-playful: #e2ebf6;
+            --whatsapp: #25d366;
+            --whatsapp-dark: #128c7e;
+            --text-dark: #0f172a;
+            --text-muted: #475569;
+            --glass: rgba(255, 255, 255, 0.9);
+            --border-glass: rgba(255, 255, 255, 0.75);
         }
 
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-        body {
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            margin: 0; padding: 0; color: var(--text-dark);
-            min-height: 100vh; width: 100vw; overflow-x: hidden;
-            display: flex; justify-content: center; align-items: center;
-            position: relative; background-color: #eaf4ff;
+            color: var(--text-dark);
+            overflow-x: hidden;
+            background: #0f172a;
         }
 
         #bg-slideshow {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: -2; background-size: cover; background-position: center;
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+            background-size: cover;
+            background-position: center;
             transition: background-image 1.5s ease-in-out;
+            filter: saturate(1.25) brightness(0.75);
         }
+
+        .bg-gradient-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(79, 70, 229, 0.55), transparent 42%),
+                radial-gradient(circle at 88% 15%, rgba(236, 72, 153, 0.45), transparent 40%),
+                radial-gradient(circle at 80% 85%, rgba(6, 182, 212, 0.45), transparent 45%),
+                linear-gradient(135deg, rgba(15, 23, 42, 0.65), rgba(30, 27, 75, 0.72));
+        }
+
         .bg-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            z-index: -1; background: rgba(240, 247, 255, 0.45);
-            backdrop-filter: blur(12px) saturate(120%);
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            backdrop-filter: blur(10px);
         }
 
-        .container {
-            width: 96%; max-width: 1250px; margin: 20px auto;
-            background: var(--card); border-radius: 36px; padding: 25px 35px;
-            box-shadow: 0 25px 60px -15px rgba(79, 70, 229, 0.15), 0 0 0 10px rgba(255, 255, 255, 0.6);
-            border: 2px solid #ffffff; display: flex; flex-direction: column;
-            position: relative;
+        .app-shell {
+            width: 100vw;
+            min-height: 100dvh;
+            padding: 20px 28px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
         }
 
-        .container::before { content: '🎈'; position: absolute; top: -25px; left: 30px; font-size: 35px; }
-        .container::after { content: '🧸'; position: absolute; top: -20px; right: 30px; font-size: 32px; }
+        .header {
+            width: 100%;
+            background: linear-gradient(120deg, rgba(79, 70, 229, 0.92), rgba(124, 58, 237, 0.92) 55%, rgba(236, 72, 153, 0.88));
+            color: #fff;
+            border-radius: 24px;
+            padding: 18px 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+            box-shadow: 0 18px 40px -12px rgba(79, 70, 229, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
 
+        .header-main-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .avatar-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #fde047, #fb7185);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #0f172a;
+            font-size: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            transform: rotate(-4deg);
+            flex-shrink: 0;
+        }
+
+        .header h2 {
+            margin: 0;
+            font-weight: 800;
+            font-size: clamp(20px, 2.4vw, 30px);
+            letter-spacing: -0.02em;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+            font-size: 12px;
+            font-weight: 800;
+            background: rgba(255, 255, 255, 0.18);
+            padding: 4px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .header-presencial-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.22);
+            border: 1px solid rgba(110, 231, 183, 0.55);
+            color: #ecfdf5;
+            padding: 10px 16px;
+            border-radius: 16px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .alert-box {
+            padding: 14px 18px;
+            border-radius: 18px;
+            font-size: 13px;
+            font-weight: 600;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .alert-danger {
+            background: rgba(255, 241, 242, 0.96);
+            color: #9f1239;
+            border: 2px solid #fda4af;
+        }
+
+        .anemia-info-card {
+            background: #ffe4e6;
+            border: 1px solid #fb7185;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 12px;
+            color: #881337;
+            line-height: 1.5;
+        }
+
+        #citaForm {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 18px;
+        }
+
+        .main-layout {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            align-items: stretch;
+        }
+
+        .form-section {
+            background: var(--glass);
+            backdrop-filter: blur(16px);
+            padding: 26px 28px;
+            border-radius: 28px;
+            border: 1.5px solid var(--border-glass);
+            box-shadow: 0 20px 45px -15px rgba(15, 23, 42, 0.25);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            gap: 4px;
+        }
+
+        .form-section.detalles-card {
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.93), rgba(236, 253, 245, 0.92));
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .input-group { margin-bottom: 16px; }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-muted);
+            margin-bottom: 7px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 2px solid #cbd5e1;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-dark);
+            background: #ffffff;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16);
+        }
+
+        .selector-trigger-btn {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 2px solid #cbd5e1;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-dark);
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .selector-trigger-btn:hover {
+            border-color: var(--primary-2);
+            background: #f5f3ff;
+        }
+
+        .btn-lupa {
+            background: linear-gradient(135deg, var(--primary), var(--accent-pink));
+            color: #fff;
+            border: none;
+            border-radius: 16px;
+            padding: 0 22px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 18px rgba(79, 70, 229, 0.35);
+            transition: transform 0.15s ease;
+        }
+
+        .btn-lupa:active { transform: scale(0.96); }
+
+        .contador-vivos {
+            background: linear-gradient(135deg, #e0f2fe, #ede9fe);
+            color: #1e1b4b;
+            padding: 13px 16px;
+            border-radius: 16px;
+            font-size: 13px;
+            font-weight: 800;
+            margin-bottom: 14px;
+            display: none;
+            border: 1.5px solid #a5b4fc;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .geo-status-box {
+            padding: 14px 16px;
+            border-radius: 18px;
+            font-size: 12.5px;
+            font-weight: 700;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            line-height: 1.5;
+        }
+
+        .geo-status-ok {
+            background: #ecfdf5;
+            border: 2px solid #34d399;
+            color: #065f46;
+        }
+
+        .geo-status-err {
+            background: #fff1f2;
+            border: 2px solid #fb7185;
+            color: #881337;
+        }
+
+        .btn-whatsapp-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            background: linear-gradient(135deg, var(--whatsapp), var(--whatsapp-dark));
+            color: #fff;
+            text-decoration: none;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            box-shadow: 0 10px 22px -6px rgba(18, 140, 126, 0.55);
+            width: 100%;
+        }
+
+        .submit-container {
+            width: 100%;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2), var(--accent-pink));
+            color: #fff;
+            border: none;
+            border-radius: 22px;
+            font-weight: 800;
+            font-size: 16px;
+            letter-spacing: 0.04em;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 16px 32px -10px rgba(79, 70, 229, 0.55);
+            transition: transform 0.15s ease;
+        }
+
+        .btn-submit:disabled {
+            background: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* Modales */
         .modal-overlay, .selector-modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(44, 62, 80, 0.55); z-index: 9999; align-items: center; justify-content: center;
-            backdrop-filter: blur(6px);
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(8px);
+            padding: 16px;
         }
         .selector-modal-overlay { z-index: 10000; }
 
         .modal-box {
-            background: white; padding: 35px 30px; border-radius: 28px; max-width: 400px;
-            width: 90%; text-align: center;
-            box-shadow: 0 24px 38px -5px rgba(44, 62, 80, 0.15), 0 0 0 6px var(--primary-light);
-            animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            border: 2px solid var(--primary-light);
+            background: #fff;
+            padding: 30px 26px;
+            border-radius: 28px;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.45);
+            animation: popUp 0.25s ease-out;
+            max-height: 90dvh;
+            overflow-y: auto;
         }
-        @keyframes popUp { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        @keyframes popUp {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-orientacion-list {
+            text-align: left;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px 16px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #1e293b;
+            margin-bottom: 16px;
+        }
 
         .selector-modal-content {
-            background: white; width: 92%; max-width: 460px; border-radius: 24px; overflow: hidden;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column; max-height: 82vh;
-            border: 2px solid var(--primary-light);
+            background: #fff;
+            width: 100%;
+            max-width: 460px;
+            border-radius: 24px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 84dvh;
         }
+
         .selector-modal-header {
-            background: var(--primary); color: white; padding: 18px 20px;
-            display: flex; align-items: center; justify-content: space-between;
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: #fff;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
-        .selector-modal-header h3 { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
-        .selector-modal-header .close-btn { background: none; border: none; color: white; font-size: 18px; cursor: pointer; }
+
+        .selector-modal-header h3 { margin: 0; font-size: 16px; font-weight: 800; }
+        .selector-modal-header .close-btn { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; }
         .selector-modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
-        .selector-search-input {
-            width: 100%; padding: 12px 16px; border-radius: 14px; border: 2px solid #cbd5e1;
-            font-size: 13px; font-weight: 600; outline: none; background: #f8fafc;
-        }
-        .selector-search-input:focus { border-color: var(--primary); background: white; }
-        .selector-list-container { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+        .selector-search-input { width: 100%; padding: 12px 16px; border-radius: 14px; border: 2px solid #cbd5e1; font-size: 14px; }
+        .selector-list-container { display: flex; flex-direction: column; gap: 8px; }
         .selector-item-row {
-            padding: 12px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
-            font-size: 13px; font-weight: 700; color: #1e293b; cursor: pointer;
-            display: flex; align-items: center; justify-content: space-between; transition: all 0.2s;
+            padding: 13px 16px;
+            background: #f8fafc;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 14px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
-        .selector-item-row:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
-        .selector-modal-footer { padding: 12px 16px; background: #f1f5f9; display: flex; justify-content: flex-end; border-top: 1px solid #e2e8f0; }
-        .selector-btn-cancelar { background: #cbd5e1; border: none; color: #334155; padding: 10px 20px; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 12px; }
+        .selector-item-row:hover { background: #eef2ff; border-color: var(--primary); color: var(--primary); }
+        .selector-modal-footer { padding: 12px 16px; background: #f1f5f9; display: flex; justify-content: flex-end; }
+        .selector-btn-cancelar { background: #cbd5e1; border: none; color: #334155; padding: 10px 20px; border-radius: 12px; font-weight: 800; cursor: pointer; }
 
-        .header { text-align: center; margin-bottom: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-        .header-main-row { display: flex; align-items: center; gap: 15px; }
-        .header .avatar-icon {
-            width: 55px; height: 55px; background: linear-gradient(135deg, #ff6b81, #ffb830);
-            border-radius: 20px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;
-            box-shadow: 0 6px 14px rgba(255, 107, 129, 0.3); transform: rotate(-5deg);
-        }
-        .header h2 { margin: 0; color: #1e1b4b; font-weight: 800; font-size: 26px; }
-        .header p {
-            font-size: 12px; color: #ffffff; font-weight: 800; margin: 2px 0 0 0;
-            background: linear-gradient(90deg, var(--primary), #6366f1);
-            padding: 4px 16px; border-radius: 20px; display: inline-block;
-        }
-
-        .main-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 20px; }
-
-        .alert-box {
-            padding: 14px 18px; border-radius: 20px; font-size: 13px; font-weight: 600;
-            margin-bottom: 15px; display: none; flex-direction: column; gap: 8px;
-        }
-        .alert-danger { background: #fff5f5; color: #c53030; border: 2px solid #fed7d7; }
-        .anemia-info-card {
-            background: var(--anemia-bg); border: 1px solid var(--anemia-border);
-            padding: 12px; border-radius: 14px; font-size: 12px; color: #9f1239; line-height: 1.5;
-        }
-
-        .form-section {
-            background: var(--kids-soft-bg); padding: 22px 24px; border-radius: 26px;
-            border: 2px dashed var(--border-playful); display: flex; flex-direction: column;
-        }
-        .form-section:nth-of-type(2) { background: #f0fdf4; border-color: #bbf7d0; }
-        .section-title {
-            font-size: 12px; font-weight: 800; color: #4a5568; text-transform: uppercase;
-            margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
-        }
-
-        .input-group { margin-bottom: 15px; }
-        label { display: block; font-size: 12px; font-weight: 700; color: #4a5568; margin-bottom: 6px; }
-        input, select {
-            width: 100%; padding: 12px 16px; border-radius: 16px; border: 2px solid #cbd5e1;
-            font-size: 14px; font-weight: 600; color: #1e293b; background-color: white; outline: none; transition: all 0.25s ease;
-        }
-        input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15); }
-
-        .selector-trigger-btn {
-            width: 100%; padding: 12px 16px; border-radius: 16px; border: 2px solid #cbd5e1;
-            font-size: 14px; font-weight: 600; color: #1e293b; background-color: white; outline: none;
-            display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
-        }
-        .selector-trigger-btn:hover { border-color: var(--primary); background: #f8fafc; }
-
-        .btn-lupa {
-            background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; border: none;
-            border-radius: 16px; padding: 0 20px; cursor: pointer; font-size: 15px;
-            display: flex; align-items: center; justify-content: center;
-        }
-
-        .submit-container { margin-top: 8px; width: 100%; }
-        .btn-submit {
-            width: 100%; padding: 16px; background: linear-gradient(135deg, #4f46e5, #6366f1); color: white;
-            border: none; border-radius: 20px; font-weight: 800; font-size: 16px; cursor: pointer; text-transform: uppercase;
-        }
-        .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
-
-        .contador-vivos {
-            background: #e0f2fe; color: #0369a1; padding: 12px 16px; border-radius: 16px;
-            font-size: 12px; font-weight: 700; margin-bottom: 14px; display: none;
-            border: 1px solid #bae6fd; align-items: center; gap: 10px;
-        }
-        .geo-status-box {
-            background: #f8fafc; border: 1px solid #cbd5e1; color: #334155;
-            padding: 10px 14px; border-radius: 14px; font-size: 12px; font-weight: 700;
-            display: none; align-items: center; gap: 8px; margin-top: 4px;
-        }
-        .geo-status-ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
-        .geo-status-err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
-
-        .privacy-note {
-            font-size: 11px; color: #64748b; background: rgba(255,255,255,0.75);
-            border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; margin-top: 6px;
-        }
-
-        @media (max-width: 768px) {
-            .container { border-radius: 0; padding: 20px 15px; width: 100%; margin: 0; box-shadow: none; border: none; }
-            .main-layout { grid-template-columns: 1fr; gap: 15px; }
+        @media (max-width: 900px) {
+            .app-shell { padding: 0; gap: 0; }
+            .header { border-radius: 0; padding: 16px; }
+            .main-layout { grid-template-columns: 1fr; gap: 0; }
+            .form-section { border-radius: 0; padding: 20px 16px; border-left: none; border-right: none; }
+            .btn-submit { border-radius: 0; padding: 18px; }
         }
     </style>
 </head>
 <body>
 
 <div id="bg-slideshow"></div>
+<div class="bg-gradient-layer"></div>
 <div class="bg-overlay"></div>
 
+<!-- Modal General / Orientación / Confirmación WhatsApp -->
 <div id="modalCustom" class="modal-overlay">
     <div class="modal-box">
-        <div id="modalIcon" style="font-size: 48px; margin-bottom: 15px;"></div>
-        <p id="modalText" style="font-weight: 700; color: #1e293b; margin-bottom: 25px; font-size: 15px; line-height: 1.5;"></p>
-        <button onclick="cerrarModal()" style="background: linear-gradient(135deg, var(--primary), #6366f1); color: white; border: none; padding: 14px 30px; border-radius: 16px; font-weight: 800; cursor: pointer; width: 100%;">Aceptar</button>
+        <div id="modalIcon" style="font-size: 46px; margin-bottom: 12px;"></div>
+        <div id="modalText" style="font-weight: 700; color: #0f172a; margin-bottom: 16px; font-size: 14.5px; line-height: 1.55;"></div>
+        <div id="modalExtraAction" style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;"></div>
+        <button onclick="cerrarModal()" style="background: linear-gradient(135deg, var(--primary), var(--primary-2)); color: white; border: none; padding: 13px 26px; border-radius: 16px; font-weight: 800; cursor: pointer; width: 100%;">Aceptar</button>
     </div>
 </div>
 
+<!-- Modal Selector Consultorio -->
 <div id="appSelectorModal" class="selector-modal-overlay">
     <div class="selector-modal-content">
         <div class="selector-modal-header">
@@ -213,14 +489,20 @@
     </div>
 </div>
 
-<div class="container">
-    <div class="header">
+<div class="app-shell">
+    <header class="header">
         <div class="header-main-row">
             <div class="avatar-icon"><i class="fa-solid fa-child-reaching"></i></div>
-            <div><h2>Sistema de Citas</h2></div>
+            <div>
+                <h2>Sistema de Citas</h2>
+                <div class="header-badge"><i class="fa-solid fa-hospital"></i> C.S. CASTILLO GRANDE</div>
+            </div>
         </div>
-        <p>C.S. CASTILLO GRANDE</p>
-    </div>
+        <div class="header-presencial-pill">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Atención presencial: Viernes de 1:30 p.m. a 3:00 p.m.</span>
+        </div>
+    </header>
 
     <div id="alertInasistencia" class="alert-box alert-danger">
         <div style="display:flex; align-items:center; gap:10px;">
@@ -235,11 +517,11 @@
 
             <!-- INFORMACIÓN DEL USUARIO (SOLO NOMBRE SIN APELLIDOS Y EDAD) -->
             <div class="form-section">
-                <span class="section-title"><i class="fa-solid fa-id-card" style="color: var(--accent-kids)"></i> Información del Usuario</span>
+                <span class="section-title"><i class="fa-solid fa-id-card" style="color: var(--accent-pink)"></i> Información del Usuario</span>
 
                 <div class="input-group">
                     <label>DNI *</label>
-                    <div style="display: flex; gap: 8px;">
+                    <div style="display: flex; gap: 10px;">
                         <input type="number" name="DNI" id="dniInput" required oninput="if(this.value.length > 8) this.value = this.value.slice(0, 8);" placeholder="Escriba el DNI">
                         <button type="button" class="btn-lupa" onclick="buscarDNI()"><i class="fa-solid fa-magnifying-glass"></i></button>
                     </div>
@@ -247,26 +529,22 @@
 
                 <div class="input-group">
                     <label>NOMBRE *</label>
-                    <input type="text" id="nombreVisibleInput" required readonly style="background:#f1f5f9; color: #475569;" placeholder="Solo nombre del paciente">
+                    <input type="text" id="nombreVisibleInput" required readonly style="background:#f8fafc; color:#0f172a;" placeholder="Nombre del paciente">
                 </div>
 
                 <div class="input-group">
                     <label>EDAD A LA CITA</label>
-                    <input type="text" name="EDAD" id="edadInput" readonly style="background:#f1f5f9; color:var(--primary); font-weight:800;" placeholder="Se calcula con fecha de cita">
+                    <input type="text" name="EDAD" id="edadInput" readonly style="background:#f8fafc; color:var(--primary); font-weight:800;" placeholder="Se calcula con la fecha de cita">
                 </div>
 
                 <div id="geoStatusBox" class="geo-status-box">
-                    <i class="fa-solid fa-location-dot"></i>
-                    <span id="geoStatusText"></span>
-                </div>
-
-                <div class="privacy-note">
-                    <i class="fa-solid fa-shield-halved"></i> Por protección de datos personales, no se muestran apellidos, fecha de nacimiento, HC, teléfonos ni sector.
+                    <div id="geoStatusText"></div>
+                    <div id="geoActionButtons"></div>
                 </div>
             </div>
 
             <!-- DETALLES DE LA ATENCIÓN -->
-            <div class="form-section">
+            <div class="form-section detalles-card">
                 <span class="section-title"><i class="fa-solid fa-stethoscope" style="color: var(--secondary)"></i> Detalles de la Atención</span>
 
                 <div id="infoCitas" class="contador-vivos">
@@ -283,7 +561,7 @@
                     </button>
                 </div>
 
-                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
                     <div class="input-group">
                         <label>FECHA CITA *</label>
                         <input type="date" id="citaInput" required>
@@ -300,7 +578,7 @@
 
         </div>
 
-        <!-- Campos ocultos para envío al backend -->
+        <!-- Campos ocultos para envío al backend y confirmación WhatsApp -->
         <input type="hidden" name="NOMBRE" id="nombreCompletoHidden">
         <input type="hidden" id="nacInput">
         <input type="hidden" name="FECHA_NACIMIENTO" id="finalNac">
@@ -328,15 +606,16 @@
     ];
 
     const MAX_DNI_POR_GEOREFERENCIA_MES = 2;
+    const WHATSAPP_ACTUALIZACION_GEO = "51956113989";
 
     const SCRIPT_CITAS = 'https://script.google.com/macros/s/AKfycbwLOYe1VYgfQNRR9O0xeHXSAyUYnaXYbbcKBsDBGkoOYwfrD9X_lJfZzA7dvK_1LeSk/exec';
     const SCRIPT_CENSO = 'https://script.google.com/macros/s/AKfycbzV4-amqK-0j0KkL5D1ukGwVOMdwdzVdlUd7hnaQT3RlBDM-61tTo6oAaiXn7kYtD4xZA/exec';
     const SCRIPT_ADMIN = 'https://script.google.com/macros/s/AKfycbxmqviwzICjqWFCu9S5cx0Jb4Kp3Si9CcDLmEEALkgKH6VCAmzRJ66SLtPZaBjmbbqu/exec';
 
     const imagenesKids = [
-        "https://images.unsplash.com/photo-1503919545889-aef636e10ad4?q=80&w=1200&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=1200&auto=format&fit=crop",
-        "https://images.unsplash.com/photo-1542810634-71277d95dcbb?q=80&w=1200&auto=format&fit=crop"
+        "https://images.unsplash.com/photo-1503919545889-aef636e10ad4?q=80&w=1400&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=1400&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1542810634-71277d95dcbb?q=80&w=1400&auto=format&fit=crop"
     ];
     let currentImgIdx = 0;
     function rotarFondo() {
@@ -356,10 +635,9 @@
     let opcionesSelectorActual = [];
 
     window.addEventListener('DOMContentLoaded', () => {
-        const lista = [...CONSULTORIOS_CONFIG];
-        if (lista.length > 0) {
-            document.getElementById('consInput').value = lista[0];
-            document.getElementById('txtConsSeleccionado').innerText = lista[0];
+        if (CONSULTORIOS_CONFIG.length > 0) {
+            document.getElementById('consInput').value = CONSULTORIOS_CONFIG[0];
+            document.getElementById('txtConsSeleccionado').innerText = CONSULTORIOS_CONFIG[0];
         }
     });
 
@@ -368,31 +646,78 @@
         return String(val).trim().replace(/\s+/g, " ");
     }
 
+    function normalizarTelefonoPeru(tel) {
+        const digitos = String(tel || "").replace(/\D/g, "");
+        if (!digitos) return "";
+        if (digitos.startsWith("51") && digitos.length === 11) return digitos;
+        if (digitos.length === 9) return "51" + digitos;
+        return digitos;
+    }
+
     function extraerSoloNombre(nombreCompleto) {
         const limpio = String(nombreCompleto || "").trim().replace(/\s+/g, " ");
         if (!limpio) return "";
-        // Si viene en formato "APELLIDO1 APELLIDO2, NOMBRE1 NOMBRE2"
         if (limpio.includes(",")) {
             const despuesComa = limpio.split(",")[1]?.trim() || "";
             return despuesComa.split(" ")[0] || limpio;
         }
-        // Si viene en formato "NOMBRE APELLIDO" o "APELLIDO1 APELLIDO2 NOMBRE1":
-        // toma el primer token por defecto o ajusta según tu formato en Censo.
-        const partes = limpio.split(" ");
-        return partes[0] || limpio;
+        return limpio.split(" ")[0] || limpio;
     }
 
-    function setGeoEstado(tipo, mensaje) {
+    function construirUrlWhatsAppActualizacion(dni) {
+        const msg =
+            `Hola, solicito actualizar los datos de mi grupo familiar para el Módulo de Citas (C.S. Castillo Grande). ` +
+            `Recuerdo que esta actualización se realiza únicamente los días martes.\n` +
+            `- DNI consultado: ${dni || ""}\n` +
+            `- DNI y nombres y apellidos de todos los integrantes del grupo familiar:\n` +
+            `- Número de celular con WhatsApp:\n` +
+            `- Dirección de vivienda:\n` +
+            `- Ubicación actual desde WhatsApp (OBLIGATORIO): [Adjuntar ubicación en vivo/actual]`;
+        return `https://wa.me/${WHATSAPP_ACTUALIZACION_GEO}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function renderOrientacionSinGeo(dni, abrirAutomatico = false) {
+        const urlWa = construirUrlWhatsAppActualizacion(dni);
+        const htmlCaja =
+            `<div><i class="fa-solid fa-location-dot"></i> <b>DNI sin georeferencia (Columna L) en el Censo.</b></div>` +
+            `<div>Debe actualizar los datos de su grupo familiar al WhatsApp <b>956113989</b>. ` +
+            `Recuerde que <b>solo esa información se actualiza los días martes</b> a través de WhatsApp, enviando con tiempo: ` +
+            `<b>DNI y nombres y apellidos de todos los integrantes del grupo familiar</b>, <b>número de celular con WhatsApp</b>, ` +
+            `<b>dirección de vivienda</b> y <b>ubicación actual desde WhatsApp (obligatorio)</b>.</div>` +
+            `<div><i class="fa-solid fa-hospital-user"></i> Si no cuenta con georeferencia o no logra cita vía web, puede intentarlo de forma presencial en el <b>Centro de Salud Castillo Grande</b> los días <b>viernes de 1:30 p.m. a 3:00 p.m.</b></div>`;
+
         const box = document.getElementById('geoStatusBox');
-        const txt = document.getElementById('geoStatusText');
+        box.style.display = 'flex';
+        box.className = 'geo-status-box geo-status-err';
+        document.getElementById('geoStatusText').innerHTML = htmlCaja;
+        document.getElementById('geoActionButtons').innerHTML =
+            `<a class="btn-whatsapp-action" href="${urlWa}" target="_blank" rel="noopener noreferrer">` +
+            `<i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> Actualizar grupo familiar en WhatsApp 956113989</a>`;
+
+        lanzarModal(
+            `<div class="modal-orientacion-list">${htmlCaja}</div>`,
+            "📍",
+            `<a class="btn-whatsapp-action" href="${urlWa}" target="_blank" rel="noopener noreferrer">` +
+            `<i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> Conectar ahora con WhatsApp 956113989</a>`
+        );
+
+        if (abrirAutomatico) {
+            window.open(urlWa, "_blank", "noopener,noreferrer");
+        }
+    }
+
+    function setGeoEstadoSimple(tipo, mensaje) {
+        const box = document.getElementById('geoStatusBox');
         box.style.display = 'flex';
         box.className = 'geo-status-box ' + (tipo === 'ok' ? 'geo-status-ok' : 'geo-status-err');
-        txt.innerText = mensaje;
+        document.getElementById('geoStatusText').innerHTML = mensaje;
+        document.getElementById('geoActionButtons').innerHTML = '';
     }
 
-    function lanzarModal(texto, icono = 'ℹ️') {
-        document.getElementById('modalText').innerText = texto;
+    function lanzarModal(htmlContent, icono = 'ℹ️', extraHtml = '') {
+        document.getElementById('modalText').innerHTML = htmlContent;
         document.getElementById('modalIcon').innerText = icono;
+        document.getElementById('modalExtraAction').innerHTML = extraHtml;
         document.getElementById('modalCustom').style.display = 'flex';
     }
     function cerrarModal() { document.getElementById('modalCustom').style.display = 'none'; }
@@ -455,6 +780,7 @@
         document.getElementById('sectorHidden').value = "";
         document.getElementById('finalGps').value = "";
         geoValidaEnCenso = false;
+        geoExcedeLimiteMes = false;
         document.getElementById('btnEnviar').disabled = true;
     }
 
@@ -481,22 +807,20 @@
             const respCenso = await resCensoRaw.json();
 
             if (!respCenso || respCenso.status === "error") {
-                lanzarModal("Usuario nuevo. Registre los datos del paciente en el Módulo de Censo.", "🚫");
-                setGeoEstado("err", "DNI no encontrado en el Censo.");
+                setGeoEstadoSimple("err", "DNI no encontrado en el Censo.");
+                lanzarModal("Usuario nuevo. Registre los datos del paciente en el Módulo de Censo o acuda presencialmente los viernes de 1:30 p.m. a 3:00 p.m.", "🚫");
                 return;
             }
 
             const nombreCompleto = respCenso.nombreB || respCenso.nombre || "";
             document.getElementById('nombreCompletoHidden').value = nombreCompleto;
             document.getElementById('nombreVisibleInput').value = extraerSoloNombre(nombreCompleto);
-
             document.getElementById('nacInput').value = respCenso.fn || "";
             document.getElementById('hcHidden').value = respCenso.hclinica || "";
             document.getElementById('telHidden').value = respCenso.telefono || respCenso["TELFONO-1"] || "";
             document.getElementById('tel2Hidden').value = respCenso["TELEFONO-2"] || "";
             document.getElementById('sectorHidden').value = respCenso.sector || "";
 
-            // Requisito: georeferencia registrada en columna L del Censo
             const geoColL = normalizarGeo(
                 respCenso.georeferencia ?? respCenso.gps ?? respCenso.GPS ?? respCenso.L ?? respCenso.columnaL ?? ""
             );
@@ -504,15 +828,13 @@
 
             if (!geoColL) {
                 geoValidaEnCenso = false;
-                setGeoEstado("err", "Sin georeferencia (Columna L) en el Censo. No puede reservar cita.");
-                lanzarModal("El DNI no tiene georeferencia registrada en la columna L del Censo.", "📍");
+                renderOrientacionSinGeo(dni, false);
                 return;
             }
 
             geoValidaEnCenso = true;
-            setGeoEstado("ok", "Georeferencia verificada en el Censo.");
+            setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Georeferencia verificada en el Censo.`);
 
-            // Alerta de anemia (sin exponer datos sensibles adicionales)
             try {
                 const respAnemia = await fetch(`${SCRIPT_CITAS}?action=buscarAnemico&dni=${dni}`).then(r => r.json());
                 if (respAnemia && respAnemia.esAnemico) {
@@ -595,19 +917,16 @@
                 }
             }
 
-            if (dnisEnMismaGeo.has(dniActual)) {
-                return { permitido: true };
-            }
+            if (dnisEnMismaGeo.has(dniActual)) return { permitido: true };
             if (dnisEnMismaGeo.size >= MAX_DNI_POR_GEOREFERENCIA_MES) {
                 return {
                     permitido: false,
-                    motivo: `Esta georeferencia ya alcanzó el máximo de ${MAX_DNI_POR_GEOREFERENCIA_MES} DNI distintos en el mes.`
+                    motivo: "La familia ya tiene dos integrante con citas por este web. También puede intentarlo de forma presencial en el Centro de Salud Castillo Grande los días viernes de 1:30 p.m. a 3:00 p.m."
                 };
             }
             return { permitido: true };
         } catch (e) {
             console.warn("No se pudo verificar el límite mensual de georeferencia:", e);
-            // Si el backend no responde, evita dejar pasar silenciosamente o ajusta según política
             return { permitido: true };
         }
     }
@@ -628,19 +947,17 @@
             return;
         }
 
-        // 1. Límite mensual por georeferencia (máx. 2 DNI distintos)
         const checkGeo = await validarLimiteMensualGeoreferencia(fecha, dni, geo);
         geoExcedeLimiteMes = !checkGeo.permitido;
         if (geoExcedeLimiteMes) {
-            setGeoEstado("err", checkGeo.motivo);
+            setGeoEstadoSimple("err", `<i class="fa-solid fa-ban"></i> ${checkGeo.motivo}`);
             btn.disabled = true;
-            btn.innerText = "LÍMITE MENSUAL DE GEOREFERENCIA";
+            btn.innerText = "FAMILIA SUPERÓ TOPE";
             return;
         } else {
-            setGeoEstado("ok", "Georeferencia verificada (dentro del límite mensual).");
+            setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Georeferencia verificada (dentro del tope familiar mensual).`);
         }
 
-        // 2. Ocupación y duplicado en SCRIPT_CITAS
         const fLatino = aLatino(fecha);
         const urlValidacion = `${SCRIPT_CITAS}?validarCupo=true&fecha=${fLatino}&turno=${turno}&consultorio=${encodeURIComponent(cons)}&dni=${dni}`;
         const rCitas = await fetch(urlValidacion);
@@ -648,7 +965,6 @@
         const ocupadosActuales = (dCitas && dCitas.ocupados !== undefined) ? dCitas.ocupados : 0;
         const pacienteDuplicado = dCitas && dCitas.duplicado === true;
 
-        // 3. Tope desde SCRIPT_ADMIN
         let limiteMax = 0;
         let tieneTopePersonalizado = false;
         try {
@@ -698,12 +1014,16 @@
     document.getElementById('citaForm').addEventListener('submit', async function (e) {
         e.preventDefault();
 
+        const dni = document.getElementById('dniInput').value.trim();
         if (!geoValidaEnCenso || !normalizarGeo(document.getElementById('finalGps').value)) {
-            lanzarModal("No se puede guardar: el DNI no tiene georeferencia en la columna L del Censo.", "📍");
+            renderOrientacionSinGeo(dni, false);
             return;
         }
         if (geoExcedeLimiteMes) {
-            lanzarModal("No se puede guardar: esta georeferencia ya alcanzó el máximo de 2 DNI en el mes.", "🚫");
+            lanzarModal(
+                "La familia ya tiene dos integrante con citas por este web. También puede intentarlo de forma presencial en el Centro de Salud Castillo Grande los días viernes de 1:30 p.m. a 3:00 p.m.",
+                "🚫"
+            );
             return;
         }
         if (!document.getElementById('edadInput').value) {
@@ -716,7 +1036,8 @@
         btn.innerText = "REGISTRANDO...";
 
         document.getElementById('finalNac').value = document.getElementById('nacInput').value;
-        document.getElementById('finalCita').value = aLatino(document.getElementById('citaInput').value);
+        const fechaLatino = aLatino(document.getElementById('citaInput').value);
+        document.getElementById('finalCita').value = fechaLatino;
 
         const formData = new FormData(this);
         const params = new URLSearchParams();
@@ -733,8 +1054,42 @@
             });
             await response.text();
 
-            lanzarModal("CITA REGISTRADA CORRECTAMENTE", "✅");
-            setTimeout(() => location.reload(), 1800);
+            const nombreCorto = document.getElementById('nombreVisibleInput').value;
+            const consultorio = document.getElementById('consInput').value;
+            const turno = document.getElementById('turnoInput').value;
+            const edad = document.getElementById('edadInput').value;
+            const telRegistrado = document.getElementById('telHidden').value || document.getElementById('tel2Hidden').value;
+            const telWa = normalizarTelefonoPeru(telRegistrado);
+
+            const textoConfirmacion =
+                `✅ *CONFIRMACIÓN DE CITA - C.S. CASTILLO GRANDE*\n` +
+                `Paciente: ${nombreCorto} (DNI: ${dni})\n` +
+                `Edad a la cita: ${edad}\n` +
+                `Consultorio: ${consultorio}\n` +
+                `Fecha: ${fechaLatino}\n` +
+                `Turno: ${turno}\n` +
+                `Recuerde llegar 15 minutos antes.`;
+
+            const urlConfirmWa = telWa
+                ? `https://wa.me/${telWa}?text=${encodeURIComponent(textoConfirmacion)}`
+                : "";
+
+            const btnConfirmHtml = urlConfirmWa
+                ? `<a class="btn-whatsapp-action" href="${urlConfirmWa}" target="_blank" rel="noopener noreferrer">` +
+                  `<i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> Enviar confirmación al WhatsApp ${telRegistrado}</a>`
+                : `<div style="font-size:12px; color:#b45309; font-weight:700;">No hay número de WhatsApp registrado en el Censo para enviar la confirmación.</div>`;
+
+            lanzarModal(
+                `Cita registrada correctamente para <b>${nombreCorto}</b>.<br>Consultorio: <b>${consultorio}</b> · Fecha: <b>${fechaLatino}</b> · Turno: <b>${turno}</b>`,
+                "✅",
+                btnConfirmHtml
+            );
+
+            if (urlConfirmWa) {
+                window.open(urlConfirmWa, "_blank", "noopener,noreferrer");
+            }
+
+            btn.innerText = "CITA REGISTRADA";
         } catch (error) {
             console.error(error);
             lanzarModal("Error al procesar el registro.", "❌");
