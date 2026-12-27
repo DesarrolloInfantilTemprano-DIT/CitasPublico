@@ -1,538 +1,747 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Módulo Citas 2026 🎈</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>MODULO CITAS | Castillo Grande</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #eef2ff;
+            --accent-kids: #ff6b81;
+            --secondary: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --card: rgba(255, 255, 255, 0.96);
+            --anemia-bg: #fff1f2;
+            --anemia-border: #fda4af;
+            --kids-soft-bg: #f3f8fe;
+            --text-dark: #2c3e50;
+            --border-playful: #e2ebf6;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
         body {
-            font-family: 'Nunito', sans-serif;
-            background: #e0f2fe;
-            background-image: 
-                radial-gradient(#38bdf8 1.5px, transparent 1.5px), 
-                radial-gradient(#38bdf8 1.5px, #e0f2fe 1.5px);
-            background-size: 60px 60px;
-            background-position: 0 0, 30px 30px;
-            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            margin: 0; padding: 0; color: var(--text-dark);
+            min-height: 100vh; width: 100vw; overflow-x: hidden;
+            display: flex; justify-content: center; align-items: center;
+            position: relative; background-color: #eaf4ff;
         }
 
-        .font-kids {
-            font-family: 'Fredoka', cursive;
+        #bg-slideshow {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2; background-size: cover; background-position: center;
+            transition: background-image 1.5s ease-in-out;
+        }
+        .bg-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; background: rgba(240, 247, 255, 0.45);
+            backdrop-filter: blur(12px) saturate(120%);
         }
 
-        .card-infantil {
-            background: #ffffff;
-            border: 4px solid #38bdf8;
-            box-shadow: 0 12px 0 0 #0284c7;
-            border-radius: 2rem;
+        .container {
+            width: 96%; max-width: 1250px; margin: 20px auto;
+            background: var(--card); border-radius: 36px; padding: 25px 35px;
+            box-shadow: 0 25px 60px -15px rgba(79, 70, 229, 0.15), 0 0 0 10px rgba(255, 255, 255, 0.6);
+            border: 2px solid #ffffff; display: flex; flex-direction: column;
+            position: relative;
         }
 
-        .input-infantil {
-            background: #f8fafc;
-            border: 3px solid #cbd5e1;
-            border-radius: 1.2rem;
-            transition: all 0.2s ease;
+        .container::before { content: '🎈'; position: absolute; top: -25px; left: 30px; font-size: 35px; }
+        .container::after { content: '🧸'; position: absolute; top: -20px; right: 30px; font-size: 32px; }
+
+        .modal-overlay, .selector-modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(44, 62, 80, 0.55); z-index: 9999; align-items: center; justify-content: center;
+            backdrop-filter: blur(6px);
+        }
+        .selector-modal-overlay { z-index: 10000; }
+
+        .modal-box {
+            background: white; padding: 35px 30px; border-radius: 28px; max-width: 400px;
+            width: 90%; text-align: center;
+            box-shadow: 0 24px 38px -5px rgba(44, 62, 80, 0.15), 0 0 0 6px var(--primary-light);
+            animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid var(--primary-light);
+        }
+        @keyframes popUp { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .selector-modal-content {
+            background: white; width: 92%; max-width: 460px; border-radius: 24px; overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column; max-height: 82vh;
+            border: 2px solid var(--primary-light);
+        }
+        .selector-modal-header {
+            background: var(--primary); color: white; padding: 18px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .selector-modal-header h3 { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        .selector-modal-header .close-btn { background: none; border: none; color: white; font-size: 18px; cursor: pointer; }
+        .selector-modal-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
+        .selector-search-input {
+            width: 100%; padding: 12px 16px; border-radius: 14px; border: 2px solid #cbd5e1;
+            font-size: 13px; font-weight: 600; outline: none; background: #f8fafc;
+        }
+        .selector-search-input:focus { border-color: var(--primary); background: white; }
+        .selector-list-container { display: flex; flex-direction: column; gap: 6px; max-height: 300px; overflow-y: auto; }
+        .selector-item-row {
+            padding: 12px 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px;
+            font-size: 13px; font-weight: 700; color: #1e293b; cursor: pointer;
+            display: flex; align-items: center; justify-content: space-between; transition: all 0.2s;
+        }
+        .selector-item-row:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+        .selector-modal-footer { padding: 12px 16px; background: #f1f5f9; display: flex; justify-content: flex-end; border-top: 1px solid #e2e8f0; }
+        .selector-btn-cancelar { background: #cbd5e1; border: none; color: #334155; padding: 10px 20px; border-radius: 12px; font-weight: 800; cursor: pointer; font-size: 12px; }
+
+        .header { text-align: center; margin-bottom: 20px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+        .header-main-row { display: flex; align-items: center; gap: 15px; }
+        .header .avatar-icon {
+            width: 55px; height: 55px; background: linear-gradient(135deg, #ff6b81, #ffb830);
+            border-radius: 20px; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px;
+            box-shadow: 0 6px 14px rgba(255, 107, 129, 0.3); transform: rotate(-5deg);
+        }
+        .header h2 { margin: 0; color: #1e1b4b; font-weight: 800; font-size: 26px; }
+        .header p {
+            font-size: 12px; color: #ffffff; font-weight: 800; margin: 2px 0 0 0;
+            background: linear-gradient(90deg, var(--primary), #6366f1);
+            padding: 4px 16px; border-radius: 20px; display: inline-block;
         }
 
-        .input-infantil:focus {
-            border-color: #06b6d4;
-            background: #fff;
-            transform: scale(1.01);
-            box-shadow: 0 0 0 4px rgba(6, 182, 212, 0.2);
+        .main-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 20px; }
+
+        .alert-box {
+            padding: 14px 18px; border-radius: 20px; font-size: 13px; font-weight: 600;
+            margin-bottom: 15px; display: none; flex-direction: column; gap: 8px;
+        }
+        .alert-danger { background: #fff5f5; color: #c53030; border: 2px solid #fed7d7; }
+        .anemia-info-card {
+            background: var(--anemia-bg); border: 1px solid var(--anemia-border);
+            padding: 12px; border-radius: 14px; font-size: 12px; color: #9f1239; line-height: 1.5;
         }
 
-        .btn-divertido {
-            background: #06b6d4;
-            box-shadow: 0 6px 0 0 #0891b2;
-            border-radius: 1.2rem;
-            transition: all 0.1s ease;
+        .form-section {
+            background: var(--kids-soft-bg); padding: 22px 24px; border-radius: 26px;
+            border: 2px dashed var(--border-playful); display: flex; flex-direction: column;
+        }
+        .form-section:nth-of-type(2) { background: #f0fdf4; border-color: #bbf7d0; }
+        .section-title {
+            font-size: 12px; font-weight: 800; color: #4a5568; text-transform: uppercase;
+            margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
         }
 
-        .btn-divertido:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 0 0 #0891b2;
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 12px; font-weight: 700; color: #4a5568; margin-bottom: 6px; }
+        input, select {
+            width: 100%; padding: 12px 16px; border-radius: 16px; border: 2px solid #cbd5e1;
+            font-size: 14px; font-weight: 600; color: #1e293b; background-color: white; outline: none; transition: all 0.25s ease;
+        }
+        input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.15); }
+
+        .selector-trigger-btn {
+            width: 100%; padding: 12px 16px; border-radius: 16px; border: 2px solid #cbd5e1;
+            font-size: 14px; font-weight: 600; color: #1e293b; background-color: white; outline: none;
+            display: flex; align-items: center; justify-content: space-between; cursor: pointer; text-align: left;
+        }
+        .selector-trigger-btn:hover { border-color: var(--primary); background: #f8fafc; }
+
+        .btn-lupa {
+            background: linear-gradient(135deg, #4f46e5, #6366f1); color: white; border: none;
+            border-radius: 16px; padding: 0 20px; cursor: pointer; font-size: 15px;
+            display: flex; align-items: center; justify-content: center;
         }
 
-        .btn-divertido:active {
-            transform: translateY(4px);
-            box-shadow: 0 2px 0 0 #0891b2;
+        .submit-container { margin-top: 8px; width: 100%; }
+        .btn-submit {
+            width: 100%; padding: 16px; background: linear-gradient(135deg, #4f46e5, #6366f1); color: white;
+            border: none; border-radius: 20px; font-weight: 800; font-size: 16px; cursor: pointer; text-transform: uppercase;
+        }
+        .btn-submit:disabled { background: #94a3b8; cursor: not-allowed; }
+
+        .contador-vivos {
+            background: #e0f2fe; color: #0369a1; padding: 12px 16px; border-radius: 16px;
+            font-size: 12px; font-weight: 700; margin-bottom: 14px; display: none;
+            border: 1px solid #bae6fd; align-items: center; gap: 10px;
+        }
+        .geo-status-box {
+            background: #f8fafc; border: 1px solid #cbd5e1; color: #334155;
+            padding: 10px 14px; border-radius: 14px; font-size: 12px; font-weight: 700;
+            display: none; align-items: center; gap: 8px; margin-top: 4px;
+        }
+        .geo-status-ok { background: #ecfdf5; border-color: #6ee7b7; color: #065f46; }
+        .geo-status-err { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
+
+        .privacy-note {
+            font-size: 11px; color: #64748b; background: rgba(255,255,255,0.75);
+            border: 1px solid #e2e8f0; border-radius: 12px; padding: 8px 12px; margin-top: 6px;
         }
 
-        .btn-agendar {
-            background: #10b981;
-            box-shadow: 0 8px 0 0 #059669;
-            border-radius: 1.5rem;
-            transition: all 0.1s ease;
-        }
-
-        .btn-agendar:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 0 0 #059669;
-        }
-
-        .btn-agendar:active {
-            transform: translateY(6px);
-            box-shadow: 0 2px 0 0 #059669;
-        }
-
-        @keyframes bounce-subtle {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-6px); }
-        }
-
-        .bounce-icon {
-            animation: bounce-subtle 2s infinite ease-in-out;
+        @media (max-width: 768px) {
+            .container { border-radius: 0; padding: 20px 15px; width: 100%; margin: 0; box-shadow: none; border: none; }
+            .main-layout { grid-template-columns: 1fr; gap: 15px; }
         }
     </style>
 </head>
-<body class="flex items-center justify-center p-4 py-8">
+<body>
 
-    <div class="card-infantil w-full max-w-2xl overflow-hidden my-auto">
-        
-        <!-- Encabezado Infantil -->
-        <div class="bg-gradient-to-r from-cyan-400 via-sky-400 to-blue-500 p-6 md:p-8 text-white relative">
-            <div class="flex items-center justify-between">
-                <div>
-                    <span class="bg-yellow-300 text-yellow-900 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider shadow-sm font-kids inline-block">
-                        <i class="fas fa-star text-amber-600 mr-1"></i> Sitema Citas
-                    </span>
-                    <h1 class="text-3xl md:text-4xl font-black mt-2 font-kids tracking-wide text-white drop-shadow-md">
-                        ¡Agenda tu Cita! 🧸
-                    </h1>
-                    <p class="text-sky-100 text-sm font-bold mt-1">Consulte el DNI del niño</p>
-                </div>
-                <div class="hidden sm:flex text-5xl text-yellow-300 bounce-icon">
-                    <i class="fas fa-heart-pulse"></i>
-                </div>
-            </div>
+<div id="bg-slideshow"></div>
+<div class="bg-overlay"></div>
+
+<div id="modalCustom" class="modal-overlay">
+    <div class="modal-box">
+        <div id="modalIcon" style="font-size: 48px; margin-bottom: 15px;"></div>
+        <p id="modalText" style="font-weight: 700; color: #1e293b; margin-bottom: 25px; font-size: 15px; line-height: 1.5;"></p>
+        <button onclick="cerrarModal()" style="background: linear-gradient(135deg, var(--primary), #6366f1); color: white; border: none; padding: 14px 30px; border-radius: 16px; font-weight: 800; cursor: pointer; width: 100%;">Aceptar</button>
+    </div>
+</div>
+
+<div id="appSelectorModal" class="selector-modal-overlay">
+    <div class="selector-modal-content">
+        <div class="selector-modal-header">
+            <h3 id="appSelectorTitle"><i class="fa-solid fa-list"></i> Seleccionar Opción</h3>
+            <button class="close-btn" onclick="cerrarAppSelector()"><i class="fa-solid fa-xmark"></i></button>
         </div>
+        <div class="selector-modal-body">
+            <input type="text" id="appSelectorSearch" class="selector-search-input" placeholder="Escriba para buscar..." oninput="filtrarOpcionesSelector()">
+            <div id="appSelectorList" class="selector-list-container"></div>
+        </div>
+        <div class="selector-modal-footer">
+            <button type="button" class="selector-btn-cancelar" onclick="cerrarAppSelector()">CANCELAR</button>
+        </div>
+    </div>
+</div>
 
-        <form id="appointmentForm" class="p-6 md:p-8 space-y-6">
-            
-            <!-- Paso 1: Búsqueda -->
-            <div class="bg-sky-50 p-5 rounded-2xl border-2 border-sky-200">
-                <label class="text-xs font-black text-sky-800 uppercase tracking-wider block font-kids mb-2">
-                    <i class="fas fa-search text-sky-500 mr-1"></i> 1. Buscar Paciente por DNI
-                </label>
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <div class="relative flex-1">
-                        <i class="fas fa-id-card absolute left-4 top-1/2 -translate-y-1/2 text-sky-400 text-lg"></i>
-                        <input type="text" id="dniInput" maxlength="8" required
-                            class="w-full pl-12 pr-4 py-3.5 input-infantil font-black text-slate-700 text-lg outline-none"
-                            placeholder="DNI de 8 dígitos del niño">
-                    </div>
-                    <button type="button" onclick="validarConsultaDNI()" 
-                        class="btn-divertido text-white px-8 py-3.5 font-black font-kids text-lg flex items-center justify-center gap-2">
-                        <i class="fas fa-smile text-xl"></i> Buscar
-                    </button>
-                </div>
-            </div>
-
-            <!-- Paso 2 y 3: Datos y Selección -->
-            <div id="resultPanel" class="hidden space-y-6">
-                
-                <!-- Datos Filiatorios -->
-                <div class="bg-amber-50 p-5 rounded-2xl border-2 border-amber-200 space-y-4">
-                    <label class="text-xs font-black text-amber-800 uppercase tracking-wider block font-kids">
-                        <i class="fas fa-child text-amber-500 mr-1"></i> 2. Datos del Paciente
-                    </label>
-                    
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="col-span-full">
-                            <label class="text-xs font-bold text-slate-600 uppercase">Apellido Paterno</label>
-                            <input type="text" id="apellido_paterno" readonly 
-                                class="w-full p-3.5 rounded-xl bg-white border-2 border-slate-200 font-extrabold text-slate-800 outline-none">
-                        </div>
-
-                        <!-- Campos ocultos pero funcionales para conservar la información -->
-                        <div style="display:none;">
-                            <input type="text" id="nombre_paciente">
-                            <input type="text" id="fecha_nacimiento">
-                            <input type="text" id="celular">
-                        </div>
-
-                        <div class="col-span-full">
-                            <label class="text-xs font-bold text-slate-600 uppercase">Edad Exacta (al día de la cita)</label>
-                            <input type="text" id="edad" readonly 
-                                class="w-full p-3.5 rounded-xl bg-yellow-100 border-2 border-yellow-300 font-black text-amber-900 text-lg outline-none">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Programación -->
-                <div class="bg-indigo-50 p-5 rounded-2xl border-2 border-indigo-200 space-y-4">
-                    <label class="text-xs font-black text-indigo-800 uppercase tracking-wider block font-kids">
-                        <i class="fas fa-calendar-alt text-indigo-500 mr-1"></i> 3. Elegir Turno de Cita
-                    </label>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
-                            <label class="text-xs font-bold text-slate-600 uppercase">Consultorio</label>
-                            <select id="consultorio" onchange="actualizarFechasDisponibles()" required 
-                                class="w-full p-3.5 input-infantil font-bold text-slate-800 outline-none">
-                                <option value="" disabled selected>Cargando...</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="text-xs font-bold text-slate-600 uppercase">Fecha Cita</label>
-                            <select id="fecha_cita" onchange="actualizarHorasDisponibles()" required 
-                                class="w-full p-3.5 input-infantil font-bold text-slate-800 outline-none">
-                                <option value="" disabled selected>Seleccione Consultorio</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="text-xs font-bold text-slate-600 uppercase">Hora Atención</label>
-                            <select id="hora_atencion" required 
-                                class="w-full p-3.5 input-infantil font-bold text-slate-800 outline-none">
-                                <option value="" disabled selected>Seleccione Fecha</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Botón de Agendamiento -->
-                <button type="button" id="btnAgendar" onclick="agendarCitaFinal()"
-                    class="btn-agendar w-full text-white py-4 font-black font-kids text-xl tracking-wide flex items-center justify-center gap-2">
-                    <i class="fas fa-check-circle text-2xl"></i> ¡CONFIRMAR CITA!
-                </button>
-            </div>
-
-            <!-- Estado Vacío Inicial -->
-            <div id="initialHelp" class="text-center py-8 text-slate-400">
-                <i class="fas fa-hospital-user text-5xl text-sky-300 mb-3 bounce-icon block"></i>
-                <p class="text-base font-bold text-slate-600 font-kids">Escribe el DNI arriba para comenzar la búsqueda</p>
-            </div>
-
-        </form>
+<div class="container">
+    <div class="header">
+        <div class="header-main-row">
+            <div class="avatar-icon"><i class="fa-solid fa-child-reaching"></i></div>
+            <div><h2>Sistema de Citas</h2></div>
+        </div>
+        <p>C.S. CASTILLO GRANDE</p>
     </div>
 
-    <script>
-        const SCRIPT_CENSO = 'https://script.google.com/macros/s/AKfycbzV4-amqK-0j0KkL5D1ukGwVOMdwdzVdlUd7hnaQT3RlBDM-61tTo6oAaiXn7kYtD4xZA/exec';
-        const URL_DESTINO  = 'https://script.google.com/macros/s/AKfycbwapFFHeqcq5lRDEJBPzX3iottwo3ITQkktSn7aTvJMmTTYK7nDVdK5tduWi1jP1gf4cw/exec';
+    <div id="alertInasistencia" class="alert-box alert-danger">
+        <div style="display:flex; align-items:center; gap:10px;">
+            <i class="fa-solid fa-circle-exclamation" style="font-size: 18px;"></i>
+            <div id="inaMsg" style="width: 100%; line-height: 1.4;"></div>
+        </div>
+        <div id="anemiaDetails" style="display:none;" class="anemia-info-card"></div>
+    </div>
 
-        let programaData = [];
-        let fechaNacimientoRaw = null;
+    <form id="citaForm">
+        <div class="main-layout">
 
-        async function validarConsultaDNI() {
-            const dni = document.getElementById('dniInput').value.trim();
-            if (dni.length < 8) {
-                return Swal.fire({
-                    icon: 'warning',
-                    title: 'DNI Incompleto',
-                    text: 'El DNI debe contener 8 dígitos.',
-                    confirmButtonColor: '#06b6d4'
-                });
-            }
+            <!-- INFORMACIÓN DEL USUARIO (SOLO NOMBRE SIN APELLIDOS Y EDAD) -->
+            <div class="form-section">
+                <span class="section-title"><i class="fa-solid fa-id-card" style="color: var(--accent-kids)"></i> Información del Usuario</span>
 
-            let segundosRestantes = 20;
-            Swal.fire({
-                title: 'Buscando información...',
-                html: `Por favor espere un momento 🎈<br><br><b>Tiempo restante: <span id="contador-segundos">${segundosRestantes}</span>s</b>`,
-                allowOutsideClick: false,
-                didOpen: () => {
-                    Swal.showLoading();
-                    window.timerInterval = setInterval(() => {
-                        segundosRestantes--;
-                        const span = document.getElementById('contador-segundos');
-                        if (span) span.textContent = segundosRestantes;
-                        if (segundosRestantes <= 0) {
-                            clearInterval(window.timerInterval);
-                        }
-                    }, 1000);
-                },
-                willClose: () => {
-                    clearInterval(window.timerInterval);
-                }
-            });
+                <div class="input-group">
+                    <label>DNI *</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="number" name="DNI" id="dniInput" required oninput="if(this.value.length > 8) this.value = this.value.slice(0, 8);" placeholder="Escriba el DNI">
+                        <button type="button" class="btn-lupa" onclick="buscarDNI()"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                </div>
 
-            try {
-                const response = await fetch(`${SCRIPT_CENSO}?action=buscar&dni=${dni}`);
-                const registroEncontrado = await response.json();
+                <div class="input-group">
+                    <label>NOMBRE *</label>
+                    <input type="text" id="nombreVisibleInput" required readonly style="background:#f1f5f9; color: #475569;" placeholder="Solo nombre del paciente">
+                </div>
 
-                clearInterval(window.timerInterval);
+                <div class="input-group">
+                    <label>EDAD A LA CITA</label>
+                    <input type="text" name="EDAD" id="edadInput" readonly style="background:#f1f5f9; color:var(--primary); font-weight:800;" placeholder="Se calcula con fecha de cita">
+                </div>
 
-                if (!registroEncontrado || registroEncontrado.status === "error" || !registroEncontrado.dni) {
-                    return Swal.fire({
-                        icon: 'error',
-                        title: 'Usuario no registrado',
-                        text: 'El DNI ingresado no se encuentra en la base de datos.',
-                        confirmButtonColor: '#06b6d4'
-                    });
-                }
+                <div id="geoStatusBox" class="geo-status-box">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <span id="geoStatusText"></span>
+                </div>
 
-                // Validación de Georreferencia
-                const georeferencia = String(registroEncontrado.georeferencia || "").trim();
+                <div class="privacy-note">
+                    <i class="fa-solid fa-shield-halved"></i> Por protección de datos personales, no se muestran apellidos, fecha de nacimiento, HC, teléfonos ni sector.
+                </div>
+            </div>
 
-                if (!georeferencia || georeferencia === "undefined" || georeferencia === "null") {
-                    document.getElementById('resultPanel').classList.add('hidden');
-                    document.getElementById('initialHelp').classList.remove('hidden');
+            <!-- DETALLES DE LA ATENCIÓN -->
+            <div class="form-section">
+                <span class="section-title"><i class="fa-solid fa-stethoscope" style="color: var(--secondary)"></i> Detalles de la Atención</span>
 
-                    return Swal.fire({
-                        icon: 'warning',
-                        title: 'Actualización requerida',
-                        text: 'Usuario pendiente a actualizar su dirección.',
-                        confirmButtonColor: '#06b6d4'
-                    });
-                }
+                <div id="infoCitas" class="contador-vivos">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                    <span id="textoContador">Seleccione fecha para ver ocupación.</span>
+                </div>
 
-                const rawFNac  = registroEncontrado.fn || null;
-                const nombreCompleto = registroEncontrado.nombreB || "PACIENTE NIÑO";
-                const apellidoPaterno = nombreCompleto.trim().split(' ')[0] || nombreCompleto;
+                <div class="input-group">
+                    <label>CONSULTORIO *</label>
+                    <input type="hidden" name="CONSULTORIO" id="consInput" required>
+                    <button type="button" class="selector-trigger-btn" id="btnConsTrigger" onclick="abrirSelectorConsultorio()">
+                        <span id="txtConsSeleccionado">Seleccione consultorio</span>
+                        <i class="fa-solid fa-chevron-down" style="color: var(--primary);"></i>
+                    </button>
+                </div>
 
-                const paciente = {
-                    nombreCompleto: nombreCompleto,
-                    apellidoPaterno: apellidoPaterno,
-                    celular: String(registroEncontrado.telefono || "").trim(),
-                    fechaNac: rawFNac ? formatearFechaTexto(rawFNac) : "No registrada",
-                    rawFNac: rawFNac,
-                    edadTexto: rawFNac ? "Seleccione Fecha Cita para calcular" : "No disponible"
-                };
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                    <div class="input-group">
+                        <label>FECHA CITA *</label>
+                        <input type="date" id="citaInput" required>
+                    </div>
+                    <div class="input-group">
+                        <label>TURNO *</label>
+                        <select name="TURNO" id="turnoInput" required>
+                            <option value="MAÑANA">MAÑANA</option>
+                            <option value="TARDE">TARDE</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
 
-                // VALIDACIÓN DE NÚMERO DE WHATSAPP VÁLIDO (Debe tener al menos 9 dígitos de celular)
-                const celularLimpio = paciente.celular.replace(/\D/g, '');
-                if (!celularLimpio || celularLimpio.length < 9) {
-                    document.getElementById('resultPanel').classList.add('hidden');
-                    document.getElementById('initialHelp').classList.remove('hidden');
+        </div>
 
-                    return Swal.fire({
-                        icon: 'warning',
-                        title: 'Actualización requerida',
-                        text: 'El número celular registrado no es válido o no cuenta con WhatsApp. Debe actualizar ese dato antes de continuar.',
-                        confirmButtonColor: '#06b6d4'
-                    });
-                }
+        <!-- Campos ocultos para envío al backend -->
+        <input type="hidden" name="NOMBRE" id="nombreCompletoHidden">
+        <input type="hidden" id="nacInput">
+        <input type="hidden" name="FECHA_NACIMIENTO" id="finalNac">
+        <input type="hidden" name="FECHA_CITA" id="finalCita">
+        <input type="hidden" name="HC" id="hcHidden">
+        <input type="hidden" name="CELULAR" id="telHidden">
+        <input type="hidden" name="CELULAR_2" id="tel2Hidden">
+        <input type="hidden" name="SECTOR" id="sectorHidden">
+        <input type="hidden" name="GPS" id="finalGps">
+        <input type="hidden" name="CONDICION_ASISTENCIA" value="Programado">
 
-                fechaNacimientoRaw = paciente.rawFNac;
-                document.getElementById('apellido_paterno').value = paciente.apellidoPaterno;
-                document.getElementById('nombre_paciente').value = paciente.nombreCompleto;
-                document.getElementById('fecha_nacimiento').value = paciente.fechaNac;
-                document.getElementById('celular').value = paciente.celular;
-                document.getElementById('edad').value = paciente.edadTexto;
+        <div class="submit-container">
+            <button type="submit" id="btnEnviar" class="btn-submit" disabled>GUARDAR CITA</button>
+        </div>
+    </form>
+</div>
 
-                await cargarProgramaConfig();
+<script>
+    // =========================================================================
+    // CONFIGURACIÓN DE CONSULTORIOS (agrega más aquí cuando lo necesites)
+    // =========================================================================
+    const CONSULTORIOS_CONFIG = [
+        "ODONTO_ABEL",
+        "ODONTO_KELY"
+    ];
 
-                document.getElementById('resultPanel').classList.remove('hidden');
-                document.getElementById('initialHelp').classList.add('hidden');
-                Swal.close();
+    const MAX_DNI_POR_GEOREFERENCIA_MES = 2;
 
-            } catch (err) {
-                clearInterval(window.timerInterval);
-                console.error(err);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error de Conexión',
-                    text: 'No se pudo completar la consulta en este momento.',
-                    confirmButtonColor: '#06b6d4'
-                });
-            }
+    const SCRIPT_CITAS = 'https://script.google.com/macros/s/AKfycbwLOYe1VYgfQNRR9O0xeHXSAyUYnaXYbbcKBsDBGkoOYwfrD9X_lJfZzA7dvK_1LeSk/exec';
+    const SCRIPT_CENSO = 'https://script.google.com/macros/s/AKfycbzV4-amqK-0j0KkL5D1ukGwVOMdwdzVdlUd7hnaQT3RlBDM-61tTo6oAaiXn7kYtD4xZA/exec';
+    const SCRIPT_ADMIN = 'https://script.google.com/macros/s/AKfycbxmqviwzICjqWFCu9S5cx0Jb4Kp3Si9CcDLmEEALkgKH6VCAmzRJ66SLtPZaBjmbbqu/exec';
+
+    const imagenesKids = [
+        "https://images.unsplash.com/photo-1503919545889-aef636e10ad4?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?q=80&w=1200&auto=format&fit=crop",
+        "https://images.unsplash.com/photo-1542810634-71277d95dcbb?q=80&w=1200&auto=format&fit=crop"
+    ];
+    let currentImgIdx = 0;
+    function rotarFondo() {
+        const bgDiv = document.getElementById('bg-slideshow');
+        if (bgDiv) {
+            bgDiv.style.backgroundImage = `url('${imagenesKids[currentImgIdx]}')`;
+            currentImgIdx = (currentImgIdx + 1) % imagenesKids.length;
         }
+    }
+    rotarFondo();
+    setInterval(rotarFondo, 20000);
 
-        function parsearFechaSegura(fStr) {
-            if (!fStr) return null;
-            if (fStr instanceof Date) return fStr;
-            const str = String(fStr).trim();
-            if (/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(str)) {
-                const [dia, mes, anio] = str.split('/');
-                return new Date(Number(anio), Number(mes) - 1, Number(dia));
-            }
-            const fechaIso = new Date(str);
-            return isNaN(fechaIso.getTime()) ? null : fechaIso;
+    let globalAnemia = "NO";
+    let geoValidaEnCenso = false;
+    let geoExcedeLimiteMes = false;
+    let selectorCallbackActual = null;
+    let opcionesSelectorActual = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const lista = [...CONSULTORIOS_CONFIG];
+        if (lista.length > 0) {
+            document.getElementById('consInput').value = lista[0];
+            document.getElementById('txtConsSeleccionado').innerText = lista[0];
         }
+    });
 
-        function formatearFechaTexto(fStr) {
-            const f = parsearFechaSegura(fStr);
-            if (!f) return String(fStr);
-            const d = ("0" + f.getDate()).slice(-2);
-            const m = ("0" + (f.getMonth() + 1)).slice(-2);
-            return `${d}/${m}/${f.getFullYear()}`;
+    function normalizarGeo(val) {
+        if (!val) return "";
+        return String(val).trim().replace(/\s+/g, " ");
+    }
+
+    function extraerSoloNombre(nombreCompleto) {
+        const limpio = String(nombreCompleto || "").trim().replace(/\s+/g, " ");
+        if (!limpio) return "";
+        // Si viene en formato "APELLIDO1 APELLIDO2, NOMBRE1 NOMBRE2"
+        if (limpio.includes(",")) {
+            const despuesComa = limpio.split(",")[1]?.trim() || "";
+            return despuesComa.split(" ")[0] || limpio;
         }
+        // Si viene en formato "NOMBRE APELLIDO" o "APELLIDO1 APELLIDO2 NOMBRE1":
+        // toma el primer token por defecto o ajusta según tu formato en Censo.
+        const partes = limpio.split(" ");
+        return partes[0] || limpio;
+    }
 
-        function calcularEdadAlDiaDeCita(fechaNacRaw, fechaCitaStr) {
-            const fechaNac = parsearFechaSegura(fechaNacRaw);
-            const partesCita = fechaCitaStr.split('/');
-            if (partesCita.length !== 3 || !fechaNac) return "No calculable";
-            const fechaCita = new Date(partesCita[2], partesCita[1] - 1, partesCita[0]);
+    function setGeoEstado(tipo, mensaje) {
+        const box = document.getElementById('geoStatusBox');
+        const txt = document.getElementById('geoStatusText');
+        box.style.display = 'flex';
+        box.className = 'geo-status-box ' + (tipo === 'ok' ? 'geo-status-ok' : 'geo-status-err');
+        txt.innerText = mensaje;
+    }
 
-            if (isNaN(fechaNac.getTime()) || isNaN(fechaCita.getTime())) return "No calculable";
+    function lanzarModal(texto, icono = 'ℹ️') {
+        document.getElementById('modalText').innerText = texto;
+        document.getElementById('modalIcon').innerText = icono;
+        document.getElementById('modalCustom').style.display = 'flex';
+    }
+    function cerrarModal() { document.getElementById('modalCustom').style.display = 'none'; }
 
-            let aos = fechaCita.getFullYear() - fechaNac.getFullYear();
-            let meses = (fechaCita.getFullYear() - fechaNac.getFullYear()) * 12 + (fechaCita.getMonth() - fechaNac.getMonth());
+    function abrirAppSelector(titulo, opciones, callback) {
+        document.getElementById('appSelectorTitle').innerHTML = `<i class="fa-solid fa-list"></i> ${titulo}`;
+        opcionesSelectorActual = opciones;
+        selectorCallbackActual = callback;
+        document.getElementById('appSelectorSearch').value = '';
+        renderizarOpcionesSelector(opciones);
+        document.getElementById('appSelectorModal').style.display = 'flex';
+        setTimeout(() => document.getElementById('appSelectorSearch').focus(), 150);
+    }
 
-            if (fechaCita.getDate() < fechaNac.getDate()) {
-                meses--;
-            }
-
-            if (meses < 1) return "Recién Nacido";
-            if (meses < 12) return `${meses} Mese(s)`;
-            if (aos === 1) return "1 Año";
-            return `${aos} Años`;
+    function renderizarOpcionesSelector(lista) {
+        const contenedor = document.getElementById('appSelectorList');
+        contenedor.innerHTML = '';
+        if (!lista.length) {
+            contenedor.innerHTML = `<div style="padding:15px; text-align:center; color:#94a3b8; font-weight:600; font-size:12px;">No se encontraron resultados</div>`;
+            return;
         }
-
-        async function cargarProgramaConfig() {
-            try {
-                const res = await fetch(URL_DESTINO + "?action=obtenerPrograma");
-                const json = await res.json();
-                if (json.status === "success") {
-                    programaData = json.data;
-                    poblarConsultorios();
-                }
-            } catch (err) {
-                console.error("Error al obtener datos de PROGRAMA", err);
-            }
-        }
-
-        function poblarConsultorios() {
-            const select = document.getElementById('consultorio');
-            select.innerHTML = '<option value="" disabled selected>Seleccione Consultorio</option>';
-            const consultoriosUnicos = [...new Set(programaData.map(p => p.consultorio))];
-            consultoriosUnicos.forEach(c => {
-                select.innerHTML += `<option value="${c}">${c}</option>`;
-            });
-        }
-
-        function actualizarFechasDisponibles() {
-            const cons = document.getElementById('consultorio').value;
-            const selectFecha = document.getElementById('fecha_cita');
-            selectFecha.innerHTML = '<option value="" disabled selected>Seleccione Fecha</option>';
-            document.getElementById('hora_atencion').innerHTML = '<option value="" disabled selected>Seleccione Fecha Primero</option>';
-
-            const fechasFiltradas = [...new Set(
-                programaData.filter(p => p.consultorio === cons).map(p => p.fecha)
-            )];
-
-            fechasFiltradas.forEach(f => {
-                selectFecha.innerHTML += `<option value="${f}">${f}</option>`;
-            });
-        }
-
-        function actualizarHorasDisponibles() {
-            const cons = document.getElementById('consultorio').value;
-            const fechaSelected = document.getElementById('fecha_cita').value;
-            const selectHora = document.getElementById('hora_atencion');
-            selectHora.innerHTML = '<option value="" disabled selected>Seleccione Hora</option>';
-
-            if (fechaNacimientoRaw) {
-                const edadCalculada = calcularEdadAlDiaDeCita(fechaNacimientoRaw, fechaSelected);
-                document.getElementById('edad').value = edadCalculada;
-            } else {
-                document.getElementById('edad').value = "No disponible";
-            }
-
-            const horasFiltradas = [...new Set(
-                programaData.filter(p => p.consultorio === cons && p.fecha === fechaSelected).map(p => p.hora)
-            )];
-
-            horasFiltradas.forEach(h => {
-                selectHora.innerHTML += `<option value="${h}">${h}</option>`;
-            });
-        }
-
-        async function agendarCitaFinal() {
-            const dni = document.getElementById('dniInput').value.trim();
-            const nombre = document.getElementById('nombre_paciente').value;
-            const fnac = document.getElementById('fecha_nacimiento').value;
-            const cel = document.getElementById('celular').value.trim();
-            const edad = document.getElementById('edad').value;
-            const consultorio = document.getElementById('consultorio').value;
-            const fechaCita = document.getElementById('fecha_cita').value;
-            const horaAtencion = document.getElementById('hora_atencion').value;
-
-            if (!cel || !consultorio || !fechaCita || !horaAtencion) {
-                return Swal.fire({
-                    icon: 'warning',
-                    title: 'Campos Incompletos',
-                    text: 'Por favor complete todos los campos obligatorios.',
-                    confirmButtonColor: '#06b6d4'
-                });
-            }
-
-            const payload = {
-                dni_paciente: dni,
-                nombre_paciente: nombre,
-                fecha_nacimiento: fnac,
-                celular: cel,
-                edad: edad,
-                consultorio: consultorio,
-                fecha_cita: fechaCita,
-                hora_atencion: horaAtencion
+        lista.forEach(op => {
+            const row = document.createElement('div');
+            row.className = 'selector-item-row';
+            row.innerHTML = `<span>${op}</span><i class="fa-solid fa-chevron-right" style="font-size:11px; color:#94a3b8;"></i>`;
+            row.onclick = () => {
+                if (selectorCallbackActual) selectorCallbackActual(op);
+                cerrarAppSelector();
             };
+            contenedor.appendChild(row);
+        });
+    }
 
-            const btn = document.getElementById('btnAgendar');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin text-2xl"></i> PROCESANDO...';
+    function filtrarOpcionesSelector() {
+        const txt = document.getElementById('appSelectorSearch').value.toLowerCase().trim();
+        renderizarOpcionesSelector(opcionesSelectorActual.filter(op => op.toLowerCase().includes(txt)));
+    }
 
+    function cerrarAppSelector() {
+        document.getElementById('appSelectorModal').style.display = 'none';
+        selectorCallbackActual = null;
+    }
+
+    function abrirSelectorConsultorio() {
+        abrirAppSelector("Seleccionar Consultorio", CONSULTORIOS_CONFIG, (val) => {
+            document.getElementById('consInput').value = val;
+            document.getElementById('txtConsSeleccionado').innerText = val;
+            validarTodo();
+        });
+    }
+
+    function bloquearPaciente() {
+        document.getElementById('nombreVisibleInput').value = "";
+        document.getElementById('nombreCompletoHidden').value = "";
+        document.getElementById('edadInput').value = "";
+        document.getElementById('nacInput').value = "";
+        document.getElementById('hcHidden').value = "";
+        document.getElementById('telHidden').value = "";
+        document.getElementById('tel2Hidden').value = "";
+        document.getElementById('sectorHidden').value = "";
+        document.getElementById('finalGps').value = "";
+        geoValidaEnCenso = false;
+        document.getElementById('btnEnviar').disabled = true;
+    }
+
+    const aLatino = (f) => {
+        if (!f) return "";
+        const parts = f.split("-");
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : f;
+    };
+
+    async function buscarDNI() {
+        const dni = document.getElementById('dniInput').value.trim();
+        if (dni.length !== 8) {
+            lanzarModal("Ingrese un DNI de 8 dígitos", "⚠️");
+            return;
+        }
+
+        bloquearPaciente();
+        document.getElementById('alertInasistencia').style.display = 'none';
+        document.getElementById('anemiaDetails').style.display = 'none';
+        globalAnemia = "NO";
+
+        try {
+            const resCensoRaw = await fetch(`${SCRIPT_CENSO}?action=buscar&dni=${dni}`);
+            const respCenso = await resCensoRaw.json();
+
+            if (!respCenso || respCenso.status === "error") {
+                lanzarModal("Usuario nuevo. Registre los datos del paciente en el Módulo de Censo.", "🚫");
+                setGeoEstado("err", "DNI no encontrado en el Censo.");
+                return;
+            }
+
+            const nombreCompleto = respCenso.nombreB || respCenso.nombre || "";
+            document.getElementById('nombreCompletoHidden').value = nombreCompleto;
+            document.getElementById('nombreVisibleInput').value = extraerSoloNombre(nombreCompleto);
+
+            document.getElementById('nacInput').value = respCenso.fn || "";
+            document.getElementById('hcHidden').value = respCenso.hclinica || "";
+            document.getElementById('telHidden').value = respCenso.telefono || respCenso["TELFONO-1"] || "";
+            document.getElementById('tel2Hidden').value = respCenso["TELEFONO-2"] || "";
+            document.getElementById('sectorHidden').value = respCenso.sector || "";
+
+            // Requisito: georeferencia registrada en columna L del Censo
+            const geoColL = normalizarGeo(
+                respCenso.georeferencia ?? respCenso.gps ?? respCenso.GPS ?? respCenso.L ?? respCenso.columnaL ?? ""
+            );
+            document.getElementById('finalGps').value = geoColL;
+
+            if (!geoColL) {
+                geoValidaEnCenso = false;
+                setGeoEstado("err", "Sin georeferencia (Columna L) en el Censo. No puede reservar cita.");
+                lanzarModal("El DNI no tiene georeferencia registrada en la columna L del Censo.", "📍");
+                return;
+            }
+
+            geoValidaEnCenso = true;
+            setGeoEstado("ok", "Georeferencia verificada en el Censo.");
+
+            // Alerta de anemia (sin exponer datos sensibles adicionales)
             try {
-                const response = await fetch(URL_DESTINO, {
-                    method: 'POST',
-                    body: JSON.stringify(payload)
-                });
-                const result = await response.json();
-
-                if (result.status === "error_cupos") {
-                    Swal.fire({
-                        icon: 'warning',
-                        title: 'Sin Cupos Disponibles',
-                        text: 'No hay cupos para la fecha y hora seleccionada.',
-                        confirmButtonColor: '#06b6d4'
-                    });
-                } else if (result.status === "success") {
-                    // Formatear número para WhatsApp (asumiendo código de país +51 para Perú si no lo incluye)
-                    let numWhatsApp = cel.replace(/\D/g, '');
-                    if (numWhatsApp.length === 9) {
-                        numWhatsApp = '51' + numWhatsApp;
+                const respAnemia = await fetch(`${SCRIPT_CITAS}?action=buscarAnemico&dni=${dni}`).then(r => r.json());
+                if (respAnemia && respAnemia.esAnemico) {
+                    globalAnemia = "SI";
+                    document.getElementById('alertInasistencia').style.display = 'flex';
+                    document.getElementById('inaMsg').innerHTML = "🔴 <b>PACIENTE EN TRATAMIENTO DE ANEMIA</b>";
+                    if (respAnemia.fechaInicio && respAnemia.fechaInicio.includes("/")) {
+                        const partes = respAnemia.fechaInicio.split("/");
+                        const fInicio = new Date(partes[2], partes[1] - 1, partes[0]);
+                        fInicio.setMonth(fInicio.getMonth() + 7);
+                        const fAlta = `${String(fInicio.getDate()).padStart(2,'0')}/${String(fInicio.getMonth()+1).padStart(2,'0')}/${fInicio.getFullYear()}`;
+                        const divAnemia = document.getElementById('anemiaDetails');
+                        divAnemia.style.display = 'block';
+                        divAnemia.innerHTML = `<i class="fa-solid fa-vial-circle-check"></i> <b>TRATAMIENTO ANEMIA:</b> Alta probable: ${fAlta}`;
                     }
-
-                    // Mensaje estructurado para WhatsApp
-                    const mensajeWa = `🧸 *¡CITA CONFIRMADA!* 🎈\n\n` +
-                        `Estimado(a), su cita ha sido agendada con éxito:\n\n` +
-                        `👤 *Paciente:* ${nombre}\n` +
-                        `🏥 *Consultorio:* ${consultorio}\n` +
-                        `📅 *Fecha:* ${fechaCita}\n` +
-                        `⏰ *Hora:* ${horaAtencion}\n` +
-                        `📌 *Edad al día:* ${edad}\n\n` +
-                        `_Por favor, acuda puntualmente a la hora indicada. No hay reprogramación._`;
-
-                    const urlWhatsApp = `https://wa.me/${numWhatsApp}?text=${encodeURIComponent(mensajeWa)}`;
-
-                    // Abrir WhatsApp automáticamente en una pestaña nueva para enviar el mensaje real
-                    window.open(urlWhatsApp, '_blank');
-
-                    Swal.fire({
-                        icon: 'success',
-                        title: '¡Cita Agendada con Éxito! 🎉',
-                        text: `La cita se guardó correctamente y se abrió WhatsApp para enviar los detalles al número: ${cel}.`,
-                        confirmButtonColor: '#10b981'
-                    });
-
-                    document.getElementById('appointmentForm').reset();
-                    document.getElementById('resultPanel').classList.add('hidden');
-                    document.getElementById('initialHelp').classList.remove('hidden');
-                } else {
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Error',
-                        text: result.message || 'No se pudo guardar la cita.',
-                        confirmButtonColor: '#06b6d4'
-                    });
                 }
-            } catch (err) {
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Error de Servidor',
-                    text: 'Hubo un inconveniente al registrar la cita.',
-                    confirmButtonColor: '#06b6d4'
-                });
-            } finally {
+            } catch (e) {}
+
+            calcularEdadCita();
+            validarTodo();
+        } catch (e) {
+            console.error(e);
+            lanzarModal("Error de comunicación con el servidor del Censo.", "❌");
+        }
+    }
+
+    document.getElementById('dniInput').addEventListener('input', (e) => {
+        if (e.target.value.length === 8) buscarDNI();
+    });
+
+    function calcularEdadCita() {
+        const fechaNacStr = document.getElementById('nacInput').value;
+        const fechaCitaStr = document.getElementById('citaInput').value;
+        if (!fechaNacStr || fechaNacStr.length < 10 || !fechaCitaStr) return;
+
+        const [d, m, y] = fechaNacStr.split("/");
+        const nac = new Date(y, m - 1, d);
+        const cita = new Date(fechaCitaStr + "T00:00:00");
+
+        let anios = cita.getFullYear() - nac.getFullYear();
+        let meses = cita.getMonth() - nac.getMonth();
+        let dias = cita.getDate() - nac.getDate();
+
+        if (dias < 0) {
+            meses--;
+            dias += new Date(cita.getFullYear(), cita.getMonth(), 0).getDate();
+        }
+        if (meses < 0) {
+            anios--;
+            meses += 12;
+        }
+
+        let resultado = "";
+        if (anios > 0) resultado += anios + (anios === 1 ? " Año, " : " Años, ");
+        if (meses > 0 || anios > 0) resultado += meses + (meses === 1 ? " Mes, " : " Meses, ");
+        resultado += dias + (dias === 1 ? " Día" : " Días");
+        document.getElementById('edadInput').value = resultado;
+    }
+
+    async function validarLimiteMensualGeoreferencia(fechaIso, dniActual, geoActual) {
+        if (!fechaIso || !geoActual) return { permitido: false, motivo: "Falta fecha o georeferencia." };
+
+        const [anioStr, mesStr] = fechaIso.split("-");
+        const primerDiaMes = `${anioStr}-${mesStr}-01`;
+        const ultimoDia = new Date(Number(anioStr), Number(mesStr), 0).getDate();
+        const ultimoDiaMes = `${anioStr}-${mesStr}-${String(ultimoDia).padStart(2, "0")}`;
+
+        try {
+            const url = `${SCRIPT_CITAS}?obtenerCitadosWeb=true&desde=${primerDiaMes}&hasta=${ultimoDiaMes}&cons=TODOS&turno=TODOS`;
+            const res = await fetch(url);
+            const json = await res.json();
+            const registros = Array.isArray(json?.data) ? json.data : [];
+
+            const dnisEnMismaGeo = new Set();
+            for (const row of registros) {
+                const geoRow = normalizarGeo(row.GPS || row.gps || "");
+                const dniRow = String(row.DNI || row.dni || "").trim();
+                if (geoRow && geoRow === geoActual && dniRow) {
+                    dnisEnMismaGeo.add(dniRow);
+                }
+            }
+
+            if (dnisEnMismaGeo.has(dniActual)) {
+                return { permitido: true };
+            }
+            if (dnisEnMismaGeo.size >= MAX_DNI_POR_GEOREFERENCIA_MES) {
+                return {
+                    permitido: false,
+                    motivo: `Esta georeferencia ya alcanzó el máximo de ${MAX_DNI_POR_GEOREFERENCIA_MES} DNI distintos en el mes.`
+                };
+            }
+            return { permitido: true };
+        } catch (e) {
+            console.warn("No se pudo verificar el límite mensual de georeferencia:", e);
+            // Si el backend no responde, evita dejar pasar silenciosamente o ajusta según política
+            return { permitido: true };
+        }
+    }
+
+    const validarTodo = async () => {
+        const fecha = document.getElementById('citaInput').value;
+        const turno = document.getElementById('turnoInput').value;
+        const cons = document.getElementById('consInput').value;
+        const dni = document.getElementById('dniInput').value.trim();
+        const geo = normalizarGeo(document.getElementById('finalGps').value);
+        const btn = document.getElementById('btnEnviar');
+
+        calcularEdadCita();
+
+        if (!fecha || !cons || dni.length !== 8 || !geoValidaEnCenso || !geo) {
+            btn.disabled = true;
+            btn.innerText = "GUARDAR CITA";
+            return;
+        }
+
+        // 1. Límite mensual por georeferencia (máx. 2 DNI distintos)
+        const checkGeo = await validarLimiteMensualGeoreferencia(fecha, dni, geo);
+        geoExcedeLimiteMes = !checkGeo.permitido;
+        if (geoExcedeLimiteMes) {
+            setGeoEstado("err", checkGeo.motivo);
+            btn.disabled = true;
+            btn.innerText = "LÍMITE MENSUAL DE GEOREFERENCIA";
+            return;
+        } else {
+            setGeoEstado("ok", "Georeferencia verificada (dentro del límite mensual).");
+        }
+
+        // 2. Ocupación y duplicado en SCRIPT_CITAS
+        const fLatino = aLatino(fecha);
+        const urlValidacion = `${SCRIPT_CITAS}?validarCupo=true&fecha=${fLatino}&turno=${turno}&consultorio=${encodeURIComponent(cons)}&dni=${dni}`;
+        const rCitas = await fetch(urlValidacion);
+        const dCitas = await rCitas.json();
+        const ocupadosActuales = (dCitas && dCitas.ocupados !== undefined) ? dCitas.ocupados : 0;
+        const pacienteDuplicado = dCitas && dCitas.duplicado === true;
+
+        // 3. Tope desde SCRIPT_ADMIN
+        let limiteMax = 0;
+        let tieneTopePersonalizado = false;
+        try {
+            const rAdmin = await fetch(`${SCRIPT_ADMIN}?getTopes=true`);
+            const dAdmin = await rAdmin.json();
+            if (dAdmin && Array.isArray(dAdmin.topes)) {
+                const topeEncontrado = dAdmin.topes.find(t =>
+                    t.fecha === fecha &&
+                    String(t.consultorio || "").toUpperCase().trim() === cons.toUpperCase().trim() &&
+                    String(t.turno || "").toUpperCase().trim() === turno.toUpperCase().trim()
+                );
+                if (topeEncontrado && !isNaN(topeEncontrado.cantidad) && topeEncontrado.cantidad !== "") {
+                    limiteMax = Number(topeEncontrado.cantidad);
+                    tieneTopePersonalizado = true;
+                }
+            }
+        } catch (e) {}
+
+        const infoDiv = document.getElementById('infoCitas');
+        const textoContador = document.getElementById('textoContador');
+        infoDiv.style.display = 'flex';
+
+        if (pacienteDuplicado) {
+            textoContador.innerHTML = `<b style="color:#ef4444;">EL PACIENTE YA TIENE CITA EN EL SERVICIO PARA LA FECHA Y TURNO.</b>`;
+            btn.disabled = true;
+            btn.innerText = "PACIENTE YA CITADO EN ESTE TURNO";
+        } else if (!tieneTopePersonalizado) {
+            textoContador.innerHTML = `<b style="color:#ef4444;">NO HAY PROGRAMACIÓN CONFIGURADA PARA ESTA FECHA Y TURNO.</b>`;
+            btn.disabled = true;
+            btn.innerText = "NO HAY PROGRAMACIÓN DISPONIBLE";
+        } else {
+            textoContador.innerText = `Hay ${ocupadosActuales} de ${limiteMax} citas reservadas para esta fecha en el turno ${turno}.`;
+            if (ocupadosActuales >= limiteMax) {
+                btn.disabled = true;
+                btn.innerText = "CUPOS LLENOS";
+            } else {
                 btn.disabled = false;
-                btn.innerHTML = '<i class="fas fa-check-circle text-2xl"></i> ¡CONFIRMAR CITA!';
+                btn.innerText = "GUARDAR CITA";
             }
         }
-    </script>
+    };
+
+    document.getElementById('citaInput').addEventListener('change', validarTodo);
+    document.getElementById('turnoInput').addEventListener('change', validarTodo);
+    document.getElementById('consInput').addEventListener('change', validarTodo);
+
+    document.getElementById('citaForm').addEventListener('submit', async function (e) {
+        e.preventDefault();
+
+        if (!geoValidaEnCenso || !normalizarGeo(document.getElementById('finalGps').value)) {
+            lanzarModal("No se puede guardar: el DNI no tiene georeferencia en la columna L del Censo.", "📍");
+            return;
+        }
+        if (geoExcedeLimiteMes) {
+            lanzarModal("No se puede guardar: esta georeferencia ya alcanzó el máximo de 2 DNI en el mes.", "🚫");
+            return;
+        }
+        if (!document.getElementById('edadInput').value) {
+            lanzarModal("Verifique la fecha de cita.", "⚠️");
+            return;
+        }
+
+        const btn = document.getElementById('btnEnviar');
+        btn.disabled = true;
+        btn.innerText = "REGISTRANDO...";
+
+        document.getElementById('finalNac').value = document.getElementById('nacInput').value;
+        document.getElementById('finalCita').value = aLatino(document.getElementById('citaInput').value);
+
+        const formData = new FormData(this);
+        const params = new URLSearchParams();
+        for (const [key, value] of formData.entries()) {
+            params.append(key, value);
+        }
+        params.append("ALERTA_ANEMIA", globalAnemia);
+
+        try {
+            const response = await fetch(SCRIPT_CITAS, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: params.toString()
+            });
+            await response.text();
+
+            lanzarModal("CITA REGISTRADA CORRECTAMENTE", "✅");
+            setTimeout(() => location.reload(), 1800);
+        } catch (error) {
+            console.error(error);
+            lanzarModal("Error al procesar el registro.", "❌");
+            btn.disabled = false;
+            btn.innerText = "GUARDAR CITA";
+        }
+    });
+</script>
 </body>
 </html>
