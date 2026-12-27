@@ -1,8 +1,9 @@
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CITAS 2027 | Castillo Grande</title>
+    <title>MODULO 2028 CITAS | Castillo Grande</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -138,32 +139,6 @@
             font-weight: 700;
         }
 
-        .alert-box {
-            padding: 14px 18px;
-            border-radius: 18px;
-            font-size: 13px;
-            font-weight: 600;
-            display: none;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .alert-danger {
-            background: rgba(255, 241, 242, 0.96);
-            color: #9f1239;
-            border: 2px solid #fda4af;
-        }
-
-        .anemia-info-card {
-            background: #ffe4e6;
-            border: 1px solid #fb7185;
-            padding: 10px 14px;
-            border-radius: 14px;
-            font-size: 12px;
-            color: #881337;
-            line-height: 1.5;
-        }
-
         #citaForm {
             flex: 1;
             display: flex;
@@ -234,7 +209,15 @@
             transition: all 0.2s ease;
         }
 
-        input:focus, select:focus {
+        input[readonly], .locked-slot-field {
+            background: #eef2f6 !important;
+            color: #334155 !important;
+            border-color: #cbd5e1 !important;
+            cursor: not-allowed;
+            user-select: none;
+        }
+
+        input:focus:not([readonly]), select:focus:not(:disabled) {
             border-color: var(--primary);
             box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16);
         }
@@ -277,7 +260,6 @@
 
         .btn-lupa:active { transform: scale(0.96); }
 
-        /* Panel rápido de Fechas y Turnos con cupos */
         .slots-panel {
             background: rgba(255, 255, 255, 0.85);
             border: 1.5px solid #cbd5e1;
@@ -336,9 +318,7 @@
             box-shadow: 0 8px 16px -6px rgba(79, 70, 229, 0.5);
         }
 
-        .slot-chip.active .slot-cupo {
-            color: #e0e7ff;
-        }
+        .slot-chip.active .slot-cupo { color: #e0e7ff; }
 
         .slot-chip:disabled {
             opacity: 0.55;
@@ -561,14 +541,6 @@
         </div>
     </header>
 
-    <div id="alertInasistencia" class="alert-box alert-danger">
-        <div style="display:flex; align-items:center; gap:10px;">
-            <i class="fa-solid fa-circle-exclamation" style="font-size: 18px;"></i>
-            <div id="inaMsg" style="width: 100%; line-height: 1.4;"></div>
-        </div>
-        <div id="anemiaDetails" style="display:none;" class="anemia-info-card"></div>
-    </div>
-
     <form id="citaForm">
         <div class="main-layout">
 
@@ -585,12 +557,12 @@
 
                 <div class="input-group">
                     <label>NOMBRE *</label>
-                    <input type="text" id="nombreVisibleInput" required readonly style="background:#f8fafc; color:#0f172a;" placeholder="Nombre del paciente">
+                    <input type="text" id="nombreVisibleInput" required readonly placeholder="Nombre del paciente">
                 </div>
 
                 <div class="input-group">
                     <label>EDAD A LA CITA</label>
-                    <input type="text" name="EDAD" id="edadInput" readonly style="background:#f8fafc; color:var(--primary); font-weight:800;" placeholder="Se calcula con la fecha de cita">
+                    <input type="text" name="EDAD" id="edadInput" readonly style="color:var(--primary); font-weight:800;" placeholder="Se calcula con la fecha de cita">
                 </div>
 
                 <div id="geoStatusBox" class="geo-status-box">
@@ -611,7 +583,6 @@
                     </button>
                 </div>
 
-                <!-- Selector rápido automático de fechas y turnos disponibles desde hoy en adelante -->
                 <div class="slots-panel">
                     <div class="slots-panel-header">
                         <span><i class="fa-solid fa-bolt" style="color:var(--primary);"></i> Fechas y turnos disponibles (desde hoy)</span>
@@ -624,20 +595,19 @@
 
                 <div id="infoCitas" class="contador-vivos">
                     <i class="fa-solid fa-users-viewfinder"></i>
-                    <span id="textoContador">Seleccione fecha para ver ocupación.</span>
+                    <span id="textoContador">Seleccione una fecha y turno disponible.</span>
                 </div>
 
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
                     <div class="input-group">
                         <label>FECHA CITA *</label>
-                        <input type="date" id="citaInput" required>
+                        <input type="text" id="citaDisplay" class="locked-slot-field" readonly tabindex="-1" aria-readonly="true" placeholder="Seleccione arriba">
+                        <input type="hidden" id="citaInput" required>
                     </div>
                     <div class="input-group">
                         <label>TURNO *</label>
-                        <select name="TURNO" id="turnoInput" required>
-                            <option value="MAÑANA">MAÑANA</option>
-                            <option value="TARDE">TARDE</option>
-                        </select>
+                        <input type="text" id="turnoDisplay" class="locked-slot-field" readonly tabindex="-1" aria-readonly="true" placeholder="Seleccione arriba">
+                        <input type="hidden" name="TURNO" id="turnoInput" required>
                     </div>
                 </div>
             </div>
@@ -668,7 +638,6 @@
     ];
 
     const MAX_DNI_POR_GEOREFERENCIA_MES = 2;
-    const VENTANA_DIAS_CITA = 5; // Validación de 5 días para el DNI al reservar/validar
     const WHATSAPP_ACTUALIZACION_GEO = "51956113989";
 
     const SCRIPT_CITAS = 'https://script.google.com/macros/s/AKfycbwLOYe1VYgfQNRR9O0xeHXSAyUYnaXYbbcKBsDBGkoOYwfrD9X_lJfZzA7dvK_1LeSk/exec';
@@ -691,7 +660,6 @@
     rotarFondo();
     setInterval(rotarFondo, 20000);
 
-    let globalAnemia = "NO";
     let geoValidaEnCenso = false;
     let geoExcedeLimiteMes = false;
     let dobleTurnoMismaFecha = false;
@@ -723,23 +691,15 @@
         return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : f;
     }
 
-    function obtenerVentanaCincoDias() {
-        const hoy = new Date();
-        hoy.setHours(0, 0, 0, 0);
-        const fin = new Date(hoy);
-        fin.setDate(hoy.getDate() + (VENTANA_DIAS_CITA - 1));
-        return {
-            minIso: toIsoLocal(hoy),
-            maxIso: toIsoLocal(fin),
-            minLatino: aLatino(toIsoLocal(hoy)),
-            maxLatino: aLatino(toIsoLocal(fin))
-        };
+    function limpiarSlotSeleccionado() {
+        document.getElementById('citaInput').value = "";
+        document.getElementById('citaDisplay').value = "";
+        document.getElementById('turnoInput').value = "";
+        document.getElementById('turnoDisplay').value = "";
+        document.getElementById('edadInput').value = "";
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-        const hoyIso = toIsoLocal(new Date());
-        document.getElementById('citaInput').min = hoyIso;
-
         if (CONSULTORIOS_CONFIG.length > 0) {
             document.getElementById('consInput').value = CONSULTORIOS_CONFIG[0];
             document.getElementById('txtConsSeleccionado').innerText = CONSULTORIOS_CONFIG[0];
@@ -785,6 +745,7 @@
 
             if (!programacionesFuturas.length) {
                 badge.innerText = "0 cupos";
+                limpiarSlotSeleccionado();
                 grid.innerHTML = `<div style="font-size:12px; color:#dc2626; font-weight:700;">No hay fechas programadas desde hoy para ${consultorio}.</div>`;
                 return;
             }
@@ -834,7 +795,9 @@
 
                 btn.onclick = () => {
                     document.getElementById('citaInput').value = prog.fechaIso;
+                    document.getElementById('citaDisplay').value = aLatino(prog.fechaIso);
                     document.getElementById('turnoInput').value = prog.turno;
+                    document.getElementById('turnoDisplay').value = prog.turno;
                     document.querySelectorAll('.slot-chip').forEach(el => el.classList.remove('active'));
                     btn.classList.add('active');
                     validarTodo();
@@ -975,6 +938,7 @@
         abrirAppSelector("Seleccionar Consultorio", CONSULTORIOS_CONFIG, async (val) => {
             document.getElementById('consInput').value = val;
             document.getElementById('txtConsSeleccionado').innerText = val;
+            limpiarSlotSeleccionado();
             await cargarDisponibilidadConsultorio(val);
             validarTodo();
         });
@@ -1004,9 +968,6 @@
         }
 
         bloquearPaciente();
-        document.getElementById('alertInasistencia').style.display = 'none';
-        document.getElementById('anemiaDetails').style.display = 'none';
-        globalAnemia = "NO";
 
         try {
             const resCensoRaw = await fetch(`${SCRIPT_CENSO}?action=buscar&dni=${dni}`);
@@ -1060,24 +1021,6 @@
             geoValidaEnCenso = true;
             setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Georeferencia y WhatsApp verificados en el Censo.`);
 
-            try {
-                const respAnemia = await fetch(`${SCRIPT_CITAS}?action=buscarAnemico&dni=${dni}`).then(r => r.json());
-                if (respAnemia && respAnemia.esAnemico) {
-                    globalAnemia = "SI";
-                    document.getElementById('alertInasistencia').style.display = 'flex';
-                    document.getElementById('inaMsg').innerHTML = "🔴 <b>PACIENTE EN TRATAMIENTO DE ANEMIA</b>";
-                    if (respAnemia.fechaInicio && respAnemia.fechaInicio.includes("/")) {
-                        const partes = respAnemia.fechaInicio.split("/");
-                        const fInicio = new Date(partes[2], partes[1] - 1, partes[0]);
-                        fInicio.setMonth(fInicio.getMonth() + 7);
-                        const fAlta = `${String(fInicio.getDate()).padStart(2,'0')}/${String(fInicio.getMonth()+1).padStart(2,'0')}/${fInicio.getFullYear()}`;
-                        const divAnemia = document.getElementById('anemiaDetails');
-                        divAnemia.style.display = 'block';
-                        divAnemia.innerHTML = `<i class="fa-solid fa-vial-circle-check"></i> <b>TRATAMIENTO ANEMIA:</b> Alta probable: ${fAlta}`;
-                    }
-                }
-            } catch (e) {}
-
             calcularEdadCita();
             validarTodo();
         } catch (e) {
@@ -1119,18 +1062,14 @@
         document.getElementById('edadInput').value = resultado;
     }
 
-    async function validarVentanaYReglasDni(fechaIso, dniActual, geoActual) {
-        const ventana = obtenerVentanaCincoDias();
-        if (fechaIso < ventana.minIso || fechaIso > ventana.maxIso) {
-            return {
-                ok: false,
-                tipo: "ventana",
-                mensaje: `Solo se permiten citas dentro de 5 días (del ${ventana.minLatino} al ${ventana.maxLatino}).`
-            };
-        }
+    async function validarReglasFamiliaYDobleTurno(fechaIso, dniActual, geoActual) {
+        const [anioStr, mesStr] = fechaIso.split("-");
+        const desdeMes = `${anioStr}-${mesStr}-01`;
+        const ultimoDia = new Date(Number(anioStr), Number(mesStr), 0).getDate();
+        const hastaMes = `${anioStr}-${mesStr}-${String(ultimoDia).padStart(2, "0")}`;
 
         try {
-            const url = `${SCRIPT_CITAS}?obtenerCitadosWeb=true&desde=${ventana.minIso}&hasta=${ventana.maxIso}&cons=TODOS&turno=TODOS`;
+            const url = `${SCRIPT_CITAS}?obtenerCitadosWeb=true&desde=${desdeMes}&hasta=${hastaMes}&cons=TODOS&turno=TODOS`;
             const res = await fetch(url);
             const json = await res.json();
             const registros = Array.isArray(json?.data) ? json.data : [];
@@ -1170,7 +1109,7 @@
 
             return { ok: true };
         } catch (e) {
-            console.warn("No se pudo validar reglas de 5 días / doble turno:", e);
+            console.warn("No se pudo validar reglas familiares / doble turno:", e);
             return { ok: true };
         }
     }
@@ -1187,13 +1126,13 @@
         geoExcedeLimiteMes = false;
         dobleTurnoMismaFecha = false;
 
-        if (!fecha || !cons || dni.length !== 8 || !geoValidaEnCenso || !geo) {
+        if (!fecha || !turno || !cons || dni.length !== 8 || !geoValidaEnCenso || !geo) {
             btn.disabled = true;
             btn.innerText = "GUARDAR CITA";
             return;
         }
 
-        const checkReglas = await validarVentanaYReglasDni(fecha, dni, geo);
+        const checkReglas = await validarReglasFamiliaYDobleTurno(fecha, dni, geo);
         if (!checkReglas.ok) {
             if (checkReglas.tipo === "tope_familia") {
                 geoExcedeLimiteMes = true;
@@ -1209,16 +1148,12 @@
                 btn.innerText = "DOBLE TURNO NO PERMITIDO";
                 return;
             }
-            setGeoEstadoSimple("err", `<i class="fa-solid fa-calendar-xmark"></i> ${checkReglas.mensaje}`);
-            btn.disabled = true;
-            btn.innerText = "FUERA DE RANGO (5 DÍAS)";
-            return;
         }
 
-        setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Georeferencia y rango de 5 días validados.`);
+        setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Georeferencia y WhatsApp verificados en el Censo.`);
 
         const fLatino = aLatino(fecha);
-        const urlValidacion = `${SCRIPT_CITAS}?validarCupo=true&fecha=${fLatino}&turno=${turno}&consultorio=${encodeURIComponent(cons)}&dni=${dni}`;
+        const urlValidacion = `${SCRIPT_CITAS}?validarCupo=true&fecha=${fLatino}&turno=${encodeURIComponent(turno)}&consultorio=${encodeURIComponent(cons)}&dni=${dni}`;
         const rCitas = await fetch(urlValidacion);
         const dCitas = await rCitas.json();
         const ocupadosActuales = (dCitas && dCitas.ocupados !== undefined) ? dCitas.ocupados : 0;
@@ -1262,33 +1197,12 @@
         }
     };
 
-    document.getElementById('citaInput').addEventListener('change', () => {
-        const f = document.getElementById('citaInput').value;
-        const t = document.getElementById('turnoInput').value.toUpperCase().trim();
-        document.querySelectorAll('.slot-chip').forEach(chip => {
-            const fechaChip = chip.querySelector('.slot-fecha')?.innerText || "";
-            const turnoChip = chip.querySelector('.slot-turno')?.innerText || "";
-            chip.classList.toggle('active', fechaChip === aLatino(f) && turnoChip === t);
-        });
-        validarTodo();
-    });
-
-    document.getElementById('turnoInput').addEventListener('change', () => {
-        const f = document.getElementById('citaInput').value;
-        const t = document.getElementById('turnoInput').value.toUpperCase().trim();
-        document.querySelectorAll('.slot-chip').forEach(chip => {
-            const fechaChip = chip.querySelector('.slot-fecha')?.innerText || "";
-            const turnoChip = chip.querySelector('.slot-turno')?.innerText || "";
-            chip.classList.toggle('active', fechaChip === aLatino(f) && turnoChip === t);
-        });
-        validarTodo();
-    });
-
     document.getElementById('citaForm').addEventListener('submit', async function (e) {
         e.preventDefault();
 
         const dni = document.getElementById('dniInput').value.trim();
         const fechaIso = document.getElementById('citaInput').value;
+        const turno = document.getElementById('turnoInput').value;
         const geo = normalizarGeo(document.getElementById('finalGps').value);
 
         if (!geoValidaEnCenso || !geo) {
@@ -1314,17 +1228,12 @@
             );
             return;
         }
-
-        const ventana = obtenerVentanaCincoDias();
-        if (!fechaIso || fechaIso < ventana.minIso || fechaIso > ventana.maxIso) {
-            lanzarModal(
-                `Solo se permiten citas dentro de 5 días (del ${ventana.minLatino} al ${ventana.maxLatino}).`,
-                "📅"
-            );
+        if (!fechaIso || !turno) {
+            lanzarModal("Seleccione una fecha y turno disponible en el panel superior.", "📅");
             return;
         }
         if (!document.getElementById('edadInput').value) {
-            lanzarModal("Verifique la fecha de cita.", "⚠️");
+            lanzarModal("Verifique los datos del paciente.", "⚠️");
             return;
         }
 
@@ -1341,7 +1250,6 @@
         for (const [key, value] of formData.entries()) {
             params.append(key, value);
         }
-        params.append("ALERTA_ANEMIA", globalAnemia);
 
         try {
             const response = await fetch(SCRIPT_CITAS, {
@@ -1353,7 +1261,6 @@
 
             const nombreCorto = document.getElementById('nombreVisibleInput').value;
             const consultorio = document.getElementById('consInput').value;
-            const turno = document.getElementById('turnoInput').value;
             const edad = document.getElementById('edadInput').value;
             const telRegistrado = document.getElementById('telHidden').value || document.getElementById('tel2Hidden').value;
             const telWa = normalizarTelefonoPeru(telRegistrado);
