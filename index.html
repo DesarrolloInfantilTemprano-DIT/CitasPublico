@@ -2,7 +2,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MODULO CITAS | C.S. Castillo Grande</title>
+    <title>CITAS | C.S. Castillo Grande</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -362,7 +362,6 @@
             cursor: not-allowed;
         }
 
-        /* Modales */
         .modal-overlay, .selector-modal-overlay {
             display: none;
             position: fixed;
@@ -462,7 +461,6 @@
 <div class="bg-gradient-layer"></div>
 <div class="bg-overlay"></div>
 
-<!-- Modal General / Orientación / Confirmación WhatsApp -->
 <div id="modalCustom" class="modal-overlay">
     <div class="modal-box">
         <div id="modalIcon" style="font-size: 46px; margin-bottom: 12px;"></div>
@@ -472,7 +470,6 @@
     </div>
 </div>
 
-<!-- Modal Selector Consultorio -->
 <div id="appSelectorModal" class="selector-modal-overlay">
     <div class="selector-modal-content">
         <div class="selector-modal-header">
@@ -500,7 +497,7 @@
         </div>
         <div class="header-presencial-pill">
             <i class="fa-solid fa-calendar-check"></i>
-            <span>Atención presencial: Viernes de 1:30 p.m. a 3:00 p.m.</span>
+            <span>Tambien puede reservar cita presencial: Viernes de 1:30 p.m. a 3:00 p.m.</span>
         </div>
     </header>
 
@@ -515,7 +512,6 @@
     <form id="citaForm">
         <div class="main-layout">
 
-            <!-- INFORMACIÓN DEL USUARIO (SOLO NOMBRE SIN APELLIDOS Y EDAD) -->
             <div class="form-section">
                 <span class="section-title"><i class="fa-solid fa-id-card" style="color: var(--accent-pink)"></i> Información del Usuario</span>
 
@@ -543,7 +539,6 @@
                 </div>
             </div>
 
-            <!-- DETALLES DE LA ATENCIÓN -->
             <div class="form-section detalles-card">
                 <span class="section-title"><i class="fa-solid fa-stethoscope" style="color: var(--secondary)"></i> Detalles de la Atención</span>
 
@@ -578,7 +573,6 @@
 
         </div>
 
-        <!-- Campos ocultos para envío al backend y confirmación WhatsApp -->
         <input type="hidden" name="NOMBRE" id="nombreCompletoHidden">
         <input type="hidden" id="nacInput">
         <input type="hidden" name="FECHA_NACIMIENTO" id="finalNac">
@@ -597,15 +591,13 @@
 </div>
 
 <script>
-    // =========================================================================
-    // CONFIGURACIÓN DE CONSULTORIOS (agrega más aquí cuando lo necesites)
-    // =========================================================================
     const CONSULTORIOS_CONFIG = [
         "ODONTO_ABEL",
         "ODONTO_KELY"
     ];
 
     const MAX_DNI_POR_GEOREFERENCIA_MES = 2;
+    const VENTANA_DIAS_CITA = 5; // Hoy hasta +4 días (ej. 27/12/2026 al 31/12/2026)
     const WHATSAPP_ACTUALIZACION_GEO = "51956113989";
 
     const SCRIPT_CITAS = 'https://script.google.com/macros/s/AKfycbwLOYe1VYgfQNRR9O0xeHXSAyUYnaXYbbcKBsDBGkoOYwfrD9X_lJfZzA7dvK_1LeSk/exec';
@@ -631,14 +623,39 @@
     let globalAnemia = "NO";
     let geoValidaEnCenso = false;
     let geoExcedeLimiteMes = false;
+    let dobleTurnoMismaFecha = false;
     let selectorCallbackActual = null;
     let opcionesSelectorActual = [];
+
+    function toIsoLocal(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+    }
+
+    function obtenerVentanaCincoDias() {
+        const hoy = new Date();
+        hoy.setHours(0, 0, 0, 0);
+        const fin = new Date(hoy);
+        fin.setDate(hoy.getDate() + (VENTANA_DIAS_CITA - 1));
+        return {
+            minIso: toIsoLocal(hoy),
+            maxIso: toIsoLocal(fin),
+            minLatino: aLatino(toIsoLocal(hoy)),
+            maxLatino: aLatino(toIsoLocal(fin))
+        };
+    }
 
     window.addEventListener('DOMContentLoaded', () => {
         if (CONSULTORIOS_CONFIG.length > 0) {
             document.getElementById('consInput').value = CONSULTORIOS_CONFIG[0];
             document.getElementById('txtConsSeleccionado').innerText = CONSULTORIOS_CONFIG[0];
         }
+        const ventana = obtenerVentanaCincoDias();
+        const citaInput = document.getElementById('citaInput');
+        citaInput.min = ventana.minIso;
+        citaInput.max = ventana.maxIso;
     });
 
     function normalizarGeo(val) {
@@ -650,8 +667,8 @@
         const digitos = String(tel || "").replace(/\D/g, "");
         if (!digitos) return "";
         if (digitos.startsWith("51") && digitos.length === 11) return digitos;
-        if (digitos.length === 9) return "51" + digitos;
-        return digitos;
+        if (digitos.length === 9 && digitos.startsWith("9")) return "51" + digitos;
+        return "";
     }
 
     function extraerSoloNombre(nombreCompleto) {
@@ -664,9 +681,9 @@
         return limpio.split(" ")[0] || limpio;
     }
 
-    function construirUrlWhatsAppActualizacion(dni) {
+    function construirUrlWhatsAppActualizacion(dni, motivo = "grupo familiar / georeferencia") {
         const msg =
-            `Hola, solicito actualizar los datos de mi grupo familiar para el Módulo de Citas (C.S. Castillo Grande). ` +
+            `Hola, solicito actualizar los datos de ${motivo} para el Módulo de Citas (C.S. Castillo Grande). ` +
             `Recuerdo que esta actualización se realiza únicamente los días martes.\n` +
             `- DNI consultado: ${dni || ""}\n` +
             `- DNI y nombres y apellidos de todos los integrantes del grupo familiar:\n` +
@@ -676,15 +693,15 @@
         return `https://wa.me/${WHATSAPP_ACTUALIZACION_GEO}?text=${encodeURIComponent(msg)}`;
     }
 
-    function renderOrientacionSinGeo(dni, abrirAutomatico = false) {
-        const urlWa = construirUrlWhatsAppActualizacion(dni);
+    function renderOrientacionActualizacionWhatsApp(dni, tituloError, motivoTexto, abrirAutomatico = false) {
+        const urlWa = construirUrlWhatsAppActualizacion(dni, motivoTexto);
         const htmlCaja =
-            `<div><i class="fa-solid fa-location-dot"></i> <b>DNI sin georeferencia (Columna L) en el Censo.</b></div>` +
-            `<div>Debe actualizar los datos de su grupo familiar al WhatsApp <b>956113989</b>. ` +
+            `<div><i class="fa-brands fa-whatsapp"></i> <b>${tituloError}</b></div>` +
+            `<div>Debe actualizar su número de WhatsApp y datos de su grupo familiar al <b>956113989</b>. ` +
             `Recuerde que <b>solo esa información se actualiza los días martes</b> a través de WhatsApp, enviando con tiempo: ` +
             `<b>DNI y nombres y apellidos de todos los integrantes del grupo familiar</b>, <b>número de celular con WhatsApp</b>, ` +
             `<b>dirección de vivienda</b> y <b>ubicación actual desde WhatsApp (obligatorio)</b>.</div>` +
-            `<div><i class="fa-solid fa-hospital-user"></i> Si no cuenta con georeferencia o no logra cita vía web, puede intentarlo de forma presencial en el <b>Centro de Salud Castillo Grande</b> los días <b>viernes de 1:30 p.m. a 3:00 p.m.</b></div>`;
+            `<div><i class="fa-solid fa-hospital-user"></i> También puede intentarlo de forma presencial en el <b>Centro de Salud Castillo Grande</b> los días <b>viernes de 1:30 p.m. a 3:00 p.m.</b></div>`;
 
         const box = document.getElementById('geoStatusBox');
         box.style.display = 'flex';
@@ -692,11 +709,11 @@
         document.getElementById('geoStatusText').innerHTML = htmlCaja;
         document.getElementById('geoActionButtons').innerHTML =
             `<a class="btn-whatsapp-action" href="${urlWa}" target="_blank" rel="noopener noreferrer">` +
-            `<i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> Actualizar grupo familiar en WhatsApp 956113989</a>`;
+            `<i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> Actualizar en WhatsApp 956113989</a>`;
 
         lanzarModal(
             `<div class="modal-orientacion-list">${htmlCaja}</div>`,
-            "📍",
+            "📱",
             `<a class="btn-whatsapp-action" href="${urlWa}" target="_blank" rel="noopener noreferrer">` +
             `<i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> Conectar ahora con WhatsApp 956113989</a>`
         );
@@ -781,6 +798,7 @@
         document.getElementById('finalGps').value = "";
         geoValidaEnCenso = false;
         geoExcedeLimiteMes = false;
+        dobleTurnoMismaFecha = false;
         document.getElementById('btnEnviar').disabled = true;
     }
 
@@ -817,8 +835,10 @@
             document.getElementById('nombreVisibleInput').value = extraerSoloNombre(nombreCompleto);
             document.getElementById('nacInput').value = respCenso.fn || "";
             document.getElementById('hcHidden').value = respCenso.hclinica || "";
-            document.getElementById('telHidden').value = respCenso.telefono || respCenso["TELFONO-1"] || "";
-            document.getElementById('tel2Hidden').value = respCenso["TELEFONO-2"] || "";
+            const tel1 = respCenso.telefono || respCenso["TELFONO-1"] || "";
+            const tel2 = respCenso["TELEFONO-2"] || "";
+            document.getElementById('telHidden').value = tel1;
+            document.getElementById('tel2Hidden').value = tel2;
             document.getElementById('sectorHidden').value = respCenso.sector || "";
 
             const geoColL = normalizarGeo(
@@ -828,12 +848,29 @@
 
             if (!geoColL) {
                 geoValidaEnCenso = false;
-                renderOrientacionSinGeo(dni, false);
+                renderOrientacionActualizacionWhatsApp(
+                    dni,
+                    "DNI sin georeferencia (Columna L) en el Censo.",
+                    "grupo familiar y georeferencia",
+                    true
+                );
+                return;
+            }
+
+            const telWaValido = normalizarTelefonoPeru(tel1) || normalizarTelefonoPeru(tel2);
+            if (!telWaValido) {
+                geoValidaEnCenso = false;
+                renderOrientacionActualizacionWhatsApp(
+                    dni,
+                    "No cuenta con un número de WhatsApp válido en el Censo.",
+                    "número de WhatsApp y grupo familiar",
+                    true
+                );
                 return;
             }
 
             geoValidaEnCenso = true;
-            setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Georeferencia verificada en el Censo.`);
+            setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Georeferencia y WhatsApp verificados en el Censo.`);
 
             try {
                 const respAnemia = await fetch(`${SCRIPT_CITAS}?action=buscarAnemico&dni=${dni}`).then(r => r.json());
@@ -894,40 +931,59 @@
         document.getElementById('edadInput').value = resultado;
     }
 
-    async function validarLimiteMensualGeoreferencia(fechaIso, dniActual, geoActual) {
-        if (!fechaIso || !geoActual) return { permitido: false, motivo: "Falta fecha o georeferencia." };
-
-        const [anioStr, mesStr] = fechaIso.split("-");
-        const primerDiaMes = `${anioStr}-${mesStr}-01`;
-        const ultimoDia = new Date(Number(anioStr), Number(mesStr), 0).getDate();
-        const ultimoDiaMes = `${anioStr}-${mesStr}-${String(ultimoDia).padStart(2, "0")}`;
+    async function validarVentanaYReglasDni(fechaIso, dniActual, geoActual) {
+        const ventana = obtenerVentanaCincoDias();
+        if (fechaIso < ventana.minIso || fechaIso > ventana.maxIso) {
+            return {
+                ok: false,
+                tipo: "ventana",
+                mensaje: `Solo se permiten citas dentro de 5 días (del ${ventana.minLatino} al ${ventana.maxLatino}).`
+            };
+        }
 
         try {
-            const url = `${SCRIPT_CITAS}?obtenerCitadosWeb=true&desde=${primerDiaMes}&hasta=${ultimoDiaMes}&cons=TODOS&turno=TODOS`;
+            const url = `${SCRIPT_CITAS}?obtenerCitadosWeb=true&desde=${ventana.minIso}&hasta=${ventana.maxIso}&cons=TODOS&turno=TODOS`;
             const res = await fetch(url);
             const json = await res.json();
             const registros = Array.isArray(json?.data) ? json.data : [];
 
+            const fechaLatinoSel = aLatino(fechaIso);
             const dnisEnMismaGeo = new Set();
+            let tieneDobleTurnoEnFecha = false;
+
             for (const row of registros) {
                 const geoRow = normalizarGeo(row.GPS || row.gps || "");
                 const dniRow = String(row.DNI || row.dni || "").trim();
+                const fechaRow = String(row.FECHA_CITA || row.fecha || "").trim();
+
                 if (geoRow && geoRow === geoActual && dniRow) {
                     dnisEnMismaGeo.add(dniRow);
                 }
+                if (dniRow === dniActual && fechaRow === fechaLatinoSel) {
+                    tieneDobleTurnoEnFecha = true;
+                }
             }
 
-            if (dnisEnMismaGeo.has(dniActual)) return { permitido: true };
-            if (dnisEnMismaGeo.size >= MAX_DNI_POR_GEOREFERENCIA_MES) {
+            if (tieneDobleTurnoEnFecha) {
                 return {
-                    permitido: false,
-                    motivo: "La familia ya tiene dos integrante con citas por este web. También puede intentarlo de forma presencial en el Centro de Salud Castillo Grande los días viernes de 1:30 p.m. a 3:00 p.m."
+                    ok: false,
+                    tipo: "doble_turno",
+                    mensaje: `El DNI ya tiene una cita registrada el ${fechaLatinoSel}. No se permite doble turno en ningún servicio.`
                 };
             }
-            return { permitido: true };
+
+            if (!dnisEnMismaGeo.has(dniActual) && dnisEnMismaGeo.size >= MAX_DNI_POR_GEOREFERENCIA_MES) {
+                return {
+                    ok: false,
+                    tipo: "tope_familia",
+                    mensaje: "La familia ya tiene dos integrante con citas por este web."
+                };
+            }
+
+            return { ok: true };
         } catch (e) {
-            console.warn("No se pudo verificar el límite mensual de georeferencia:", e);
-            return { permitido: true };
+            console.warn("No se pudo validar reglas de 5 días / doble turno:", e);
+            return { ok: true };
         }
     }
 
@@ -940,6 +996,8 @@
         const btn = document.getElementById('btnEnviar');
 
         calcularEdadCita();
+        geoExcedeLimiteMes = false;
+        dobleTurnoMismaFecha = false;
 
         if (!fecha || !cons || dni.length !== 8 || !geoValidaEnCenso || !geo) {
             btn.disabled = true;
@@ -947,16 +1005,29 @@
             return;
         }
 
-        const checkGeo = await validarLimiteMensualGeoreferencia(fecha, dni, geo);
-        geoExcedeLimiteMes = !checkGeo.permitido;
-        if (geoExcedeLimiteMes) {
-            setGeoEstadoSimple("err", `<i class="fa-solid fa-ban"></i> ${checkGeo.motivo}`);
+        const checkReglas = await validarVentanaYReglasDni(fecha, dni, geo);
+        if (!checkReglas.ok) {
+            if (checkReglas.tipo === "tope_familia") {
+                geoExcedeLimiteMes = true;
+                setGeoEstadoSimple("err", `<i class="fa-solid fa-ban"></i> ${checkReglas.mensaje}`);
+                btn.disabled = true;
+                btn.innerText = "FAMILIA SUPERÓ TOPE";
+                return;
+            }
+            if (checkReglas.tipo === "doble_turno") {
+                dobleTurnoMismaFecha = true;
+                setGeoEstadoSimple("err", `<i class="fa-solid fa-ban"></i> ${checkReglas.mensaje}`);
+                btn.disabled = true;
+                btn.innerText = "DOBLE TURNO NO PERMITIDO";
+                return;
+            }
+            setGeoEstadoSimple("err", `<i class="fa-solid fa-calendar-xmark"></i> ${checkReglas.mensaje}`);
             btn.disabled = true;
-            btn.innerText = "FAMILIA SUPERÓ TOPE";
+            btn.innerText = "FUERA DE RANGO (5 DÍAS)";
             return;
-        } else {
-            setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Georeferencia verificada (dentro del tope familiar mensual).`);
         }
+
+        setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Georeferencia y rango de 5 días validados.`);
 
         const fLatino = aLatino(fecha);
         const urlValidacion = `${SCRIPT_CITAS}?validarCupo=true&fecha=${fLatino}&turno=${turno}&consultorio=${encodeURIComponent(cons)}&dni=${dni}`;
@@ -1015,14 +1086,38 @@
         e.preventDefault();
 
         const dni = document.getElementById('dniInput').value.trim();
-        if (!geoValidaEnCenso || !normalizarGeo(document.getElementById('finalGps').value)) {
-            renderOrientacionSinGeo(dni, false);
+        const fechaIso = document.getElementById('citaInput').value;
+        const geo = normalizarGeo(document.getElementById('finalGps').value);
+
+        if (!geoValidaEnCenso || !geo) {
+            renderOrientacionActualizacionWhatsApp(
+                dni,
+                "DNI sin georeferencia (Columna L) en el Censo.",
+                "grupo familiar y georeferencia",
+                true
+            );
             return;
         }
         if (geoExcedeLimiteMes) {
             lanzarModal(
-                "La familia ya tiene dos integrante con citas por este web. También puede intentarlo de forma presencial en el Centro de Salud Castillo Grande los días viernes de 1:30 p.m. a 3:00 p.m.",
+                "La familia ya tiene dos integrante con citas por este web.",
                 "🚫"
+            );
+            return;
+        }
+        if (dobleTurnoMismaFecha) {
+            lanzarModal(
+                "El mismo DNI no puede sacar cita en doble turno (mañana y tarde)",
+                "🚫"
+            );
+            return;
+        }
+
+        const ventana = obtenerVentanaCincoDias();
+        if (!fechaIso || fechaIso < ventana.minIso || fechaIso > ventana.maxIso) {
+            lanzarModal(
+                `Solo se permiten citas dentro de 5 días (del ${ventana.minLatino} al ${ventana.maxLatino}).`,
+                "📅"
             );
             return;
         }
@@ -1036,7 +1131,7 @@
         btn.innerText = "REGISTRANDO...";
 
         document.getElementById('finalNac').value = document.getElementById('nacInput').value;
-        const fechaLatino = aLatino(document.getElementById('citaInput').value);
+        const fechaLatino = aLatino(fechaIso);
         document.getElementById('finalCita').value = fechaLatino;
 
         const formData = new FormData(this);
@@ -1061,6 +1156,17 @@
             const telRegistrado = document.getElementById('telHidden').value || document.getElementById('tel2Hidden').value;
             const telWa = normalizarTelefonoPeru(telRegistrado);
 
+            if (!telWa) {
+                renderOrientacionActualizacionWhatsApp(
+                    dni,
+                    "Cita registrada, pero no hay WhatsApp válido en el Censo.",
+                    "número de WhatsApp y grupo familiar",
+                    true
+                );
+                btn.innerText = "CITA REGISTRADA";
+                return;
+            }
+
             const textoConfirmacion =
                 `✅ *CONFIRMACIÓN DE CITA - C.S. CASTILLO GRANDE*\n` +
                 `Paciente: ${nombreCorto} (DNI: ${dni})\n` +
@@ -1070,25 +1176,16 @@
                 `Turno: ${turno}\n` +
                 `Recuerde llegar 15 minutos antes.`;
 
-            const urlConfirmWa = telWa
-                ? `https://wa.me/${telWa}?text=${encodeURIComponent(textoConfirmacion)}`
-                : "";
-
-            const btnConfirmHtml = urlConfirmWa
-                ? `<a class="btn-whatsapp-action" href="${urlConfirmWa}" target="_blank" rel="noopener noreferrer">` +
-                  `<i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> Enviar confirmación al WhatsApp ${telRegistrado}</a>`
-                : `<div style="font-size:12px; color:#b45309; font-weight:700;">No hay número de WhatsApp registrado en el Censo para enviar la confirmación.</div>`;
+            const urlConfirmWa = `https://wa.me/${telWa}?text=${encodeURIComponent(textoConfirmacion)}`;
 
             lanzarModal(
                 `Cita registrada correctamente para <b>${nombreCorto}</b>.<br>Consultorio: <b>${consultorio}</b> · Fecha: <b>${fechaLatino}</b> · Turno: <b>${turno}</b>`,
                 "✅",
-                btnConfirmHtml
+                `<a class="btn-whatsapp-action" href="${urlConfirmWa}" target="_blank" rel="noopener noreferrer">` +
+                `<i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> Enviar confirmación al WhatsApp ${telRegistrado}</a>`
             );
 
-            if (urlConfirmWa) {
-                window.open(urlConfirmWa, "_blank", "noopener,noreferrer");
-            }
-
+            window.open(urlConfirmWa, "_blank", "noopener,noreferrer");
             btn.innerText = "CITA REGISTRADA";
         } catch (error) {
             console.error(error);
