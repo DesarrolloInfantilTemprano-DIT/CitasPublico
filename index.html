@@ -2,7 +2,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CITAS | C.S. Castillo Grande</title>
+    <title>CITAS 2027 | Castillo Grande</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -88,11 +88,7 @@
             border: 1px solid rgba(255, 255, 255, 0.25);
         }
 
-        .header-main-row {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
+        .header-main-row { display: flex; align-items: center; gap: 16px; }
 
         .avatar-icon {
             width: 56px;
@@ -213,7 +209,7 @@
             gap: 10px;
         }
 
-        .input-group { margin-bottom: 16px; }
+        .input-group { margin-bottom: 14px; }
 
         label {
             display: block;
@@ -227,10 +223,10 @@
 
         input, select {
             width: 100%;
-            padding: 14px 16px;
+            padding: 13px 16px;
             border-radius: 16px;
             border: 2px solid #cbd5e1;
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 700;
             color: var(--text-dark);
             background: #ffffff;
@@ -245,10 +241,10 @@
 
         .selector-trigger-btn {
             width: 100%;
-            padding: 14px 16px;
+            padding: 13px 16px;
             border-radius: 16px;
             border: 2px solid #cbd5e1;
-            font-size: 15px;
+            font-size: 14.5px;
             font-weight: 700;
             color: var(--text-dark);
             background: #ffffff;
@@ -281,14 +277,89 @@
 
         .btn-lupa:active { transform: scale(0.96); }
 
+        /* Panel rápido de Fechas y Turnos con cupos */
+        .slots-panel {
+            background: rgba(255, 255, 255, 0.85);
+            border: 1.5px solid #cbd5e1;
+            border-radius: 18px;
+            padding: 12px 14px;
+            margin-bottom: 14px;
+        }
+
+        .slots-panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #334155;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .slots-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            max-height: 175px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .slot-chip {
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 14px;
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 2px;
+            min-width: 138px;
+            transition: all 0.16s ease;
+            text-align: left;
+        }
+
+        .slot-chip:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #eef2ff;
+            transform: translateY(-1px);
+        }
+
+        .slot-chip.active {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--primary), var(--primary-2));
+            color: #ffffff;
+            box-shadow: 0 8px 16px -6px rgba(79, 70, 229, 0.5);
+        }
+
+        .slot-chip.active .slot-cupo {
+            color: #e0e7ff;
+        }
+
+        .slot-chip:disabled {
+            opacity: 0.55;
+            background: #f1f5f9;
+            border-style: dashed;
+            cursor: not-allowed;
+        }
+
+        .slot-fecha { font-size: 12.5px; font-weight: 800; }
+        .slot-turno { font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; opacity: 0.9; }
+        .slot-cupo { font-size: 10.5px; font-weight: 700; color: #059669; }
+        .slot-chip:disabled .slot-cupo { color: #dc2626; }
+
         .contador-vivos {
             background: linear-gradient(135deg, #e0f2fe, #ede9fe);
             color: #1e1b4b;
-            padding: 13px 16px;
+            padding: 12px 16px;
             border-radius: 16px;
-            font-size: 13px;
+            font-size: 12.5px;
             font-weight: 800;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             display: none;
             border: 1.5px solid #a5b4fc;
             align-items: center;
@@ -306,17 +377,8 @@
             line-height: 1.5;
         }
 
-        .geo-status-ok {
-            background: #ecfdf5;
-            border: 2px solid #34d399;
-            color: #065f46;
-        }
-
-        .geo-status-err {
-            background: #fff1f2;
-            border: 2px solid #fb7185;
-            color: #881337;
-        }
+        .geo-status-ok { background: #ecfdf5; border: 2px solid #34d399; color: #065f46; }
+        .geo-status-err { background: #fff1f2; border: 2px solid #fb7185; color: #881337; }
 
         .btn-whatsapp-action {
             display: inline-flex;
@@ -336,9 +398,7 @@
             width: 100%;
         }
 
-        .submit-container {
-            width: 100%;
-        }
+        .submit-container { width: 100%; }
 
         .btn-submit {
             width: 100%;
@@ -497,7 +557,7 @@
         </div>
         <div class="header-presencial-pill">
             <i class="fa-solid fa-calendar-check"></i>
-            <span>Tambien puede reservar cita presencial: Viernes de 1:30 p.m. a 3:00 p.m.</span>
+            <span>Atención presencial: Viernes de 1:30 p.m. a 3:00 p.m.</span>
         </div>
     </header>
 
@@ -542,11 +602,6 @@
             <div class="form-section detalles-card">
                 <span class="section-title"><i class="fa-solid fa-stethoscope" style="color: var(--secondary)"></i> Detalles de la Atención</span>
 
-                <div id="infoCitas" class="contador-vivos">
-                    <i class="fa-solid fa-users-viewfinder"></i>
-                    <span id="textoContador">Seleccione fecha para ver ocupación.</span>
-                </div>
-
                 <div class="input-group">
                     <label>CONSULTORIO *</label>
                     <input type="hidden" name="CONSULTORIO" id="consInput" required>
@@ -554,6 +609,22 @@
                         <span id="txtConsSeleccionado">Seleccione consultorio</span>
                         <i class="fa-solid fa-chevron-down" style="color: var(--primary);"></i>
                     </button>
+                </div>
+
+                <!-- Selector rápido automático de fechas y turnos disponibles desde hoy en adelante -->
+                <div class="slots-panel">
+                    <div class="slots-panel-header">
+                        <span><i class="fa-solid fa-bolt" style="color:var(--primary);"></i> Fechas y turnos disponibles (desde hoy)</span>
+                        <span id="slotsEstadoBadge" style="color:#4f46e5;">Cargando...</span>
+                    </div>
+                    <div id="slotsGrid" class="slots-grid">
+                        <div style="font-size:12px; color:#64748b; font-weight:600;">Seleccione un consultorio para ver disponibilidad.</div>
+                    </div>
+                </div>
+
+                <div id="infoCitas" class="contador-vivos">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                    <span id="textoContador">Seleccione fecha para ver ocupación.</span>
                 </div>
 
                 <div style="display:grid; grid-template-columns: 1fr 1fr; gap:14px;">
@@ -597,7 +668,7 @@
     ];
 
     const MAX_DNI_POR_GEOREFERENCIA_MES = 2;
-    const VENTANA_DIAS_CITA = 5; // Hoy hasta +4 días (ej. 27/12/2026 al 31/12/2026)
+    const VENTANA_DIAS_CITA = 5; // Validación de 5 días para el DNI al reservar/validar
     const WHATSAPP_ACTUALIZACION_GEO = "51956113989";
 
     const SCRIPT_CITAS = 'https://script.google.com/macros/s/AKfycbwLOYe1VYgfQNRR9O0xeHXSAyUYnaXYbbcKBsDBGkoOYwfrD9X_lJfZzA7dvK_1LeSk/exec';
@@ -624,6 +695,7 @@
     let geoValidaEnCenso = false;
     let geoExcedeLimiteMes = false;
     let dobleTurnoMismaFecha = false;
+    let topesCache = [];
     let selectorCallbackActual = null;
     let opcionesSelectorActual = [];
 
@@ -632,6 +704,23 @@
         const m = String(dateObj.getMonth() + 1).padStart(2, "0");
         const d = String(dateObj.getDate()).padStart(2, "0");
         return `${y}-${m}-${d}`;
+    }
+
+    function normalizarFechaIso(valor) {
+        if (!valor) return "";
+        const s = String(valor).trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+        if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) {
+            const [d, m, y] = s.split("/");
+            return `${y}-${m}-${d}`;
+        }
+        return "";
+    }
+
+    function aLatino(f) {
+        if (!f) return "";
+        const parts = f.split("-");
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : f;
     }
 
     function obtenerVentanaCincoDias() {
@@ -647,16 +736,120 @@
         };
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
+        const hoyIso = toIsoLocal(new Date());
+        document.getElementById('citaInput').min = hoyIso;
+
         if (CONSULTORIOS_CONFIG.length > 0) {
             document.getElementById('consInput').value = CONSULTORIOS_CONFIG[0];
             document.getElementById('txtConsSeleccionado').innerText = CONSULTORIOS_CONFIG[0];
+            await cargarDisponibilidadConsultorio(CONSULTORIOS_CONFIG[0]);
         }
-        const ventana = obtenerVentanaCincoDias();
-        const citaInput = document.getElementById('citaInput');
-        citaInput.min = ventana.minIso;
-        citaInput.max = ventana.maxIso;
     });
+
+    async function cargarDisponibilidadConsultorio(consultorio) {
+        const grid = document.getElementById('slotsGrid');
+        const badge = document.getElementById('slotsEstadoBadge');
+        const hoyIso = toIsoLocal(new Date());
+
+        if (!consultorio) {
+            grid.innerHTML = `<div style="font-size:12px; color:#64748b;">Seleccione un consultorio.</div>`;
+            badge.innerText = "";
+            return;
+        }
+
+        badge.innerText = "Consultando...";
+        grid.innerHTML = `<div style="font-size:12px; color:#64748b;"><i class="fa-solid fa-spinner fa-spin"></i> Buscando fechas con cupos...</div>`;
+
+        try {
+            const rAdmin = await fetch(`${SCRIPT_ADMIN}?getTopes=true`);
+            const dAdmin = await rAdmin.json();
+            topesCache = Array.isArray(dAdmin?.topes) ? dAdmin.topes : [];
+
+            const consNorm = consultorio.toUpperCase().trim();
+            const programacionesFuturas = topesCache
+                .map(t => ({
+                    fechaIso: normalizarFechaIso(t.fecha),
+                    consultorio: String(t.consultorio || "").toUpperCase().trim(),
+                    turno: String(t.turno || "").toUpperCase().trim(),
+                    cantidad: Number(t.cantidad)
+                }))
+                .filter(t =>
+                    t.consultorio === consNorm &&
+                    t.fechaIso &&
+                    t.fechaIso >= hoyIso &&
+                    !Number.isNaN(t.cantidad) &&
+                    t.cantidad > 0
+                )
+                .sort((a, b) => (a.fechaIso + a.turno).localeCompare(b.fechaIso + b.turno));
+
+            if (!programacionesFuturas.length) {
+                badge.innerText = "0 cupos";
+                grid.innerHTML = `<div style="font-size:12px; color:#dc2626; font-weight:700;">No hay fechas programadas desde hoy para ${consultorio}.</div>`;
+                return;
+            }
+
+            const desdeIso = programacionesFuturas[0].fechaIso;
+            const hastaIso = programacionesFuturas[programacionesFuturas.length - 1].fechaIso;
+
+            let citasEnRango = [];
+            try {
+                const url = `${SCRIPT_CITAS}?obtenerCitadosWeb=true&desde=${desdeIso}&hasta=${hastaIso}&cons=${encodeURIComponent(consultorio)}&turno=TODOS`;
+                const resCitas = await fetch(url);
+                const jsonCitas = await resCitas.json();
+                citasEnRango = Array.isArray(jsonCitas?.data) ? jsonCitas.data : [];
+            } catch (e) {}
+
+            const ocupadosMap = {};
+            for (const c of citasEnRango) {
+                const fIso = normalizarFechaIso(c.FECHA_CITA || c.fecha || "");
+                const tNorm = String(c.TURNO || c.turno || "").toUpperCase().trim();
+                const cNorm = String(c.CONSULTORIO || c.consultorio || "").toUpperCase().trim();
+                if (fIso && tNorm && (!cNorm || cNorm === consNorm)) {
+                    const key = `${fIso}|${tNorm}`;
+                    ocupadosMap[key] = (ocupadosMap[key] || 0) + 1;
+                }
+            }
+
+            grid.innerHTML = "";
+            let disponiblesCount = 0;
+            const fechaActualSel = document.getElementById('citaInput').value;
+            const turnoActualSel = document.getElementById('turnoInput').value.toUpperCase().trim();
+
+            for (const prog of programacionesFuturas) {
+                const key = `${prog.fechaIso}|${prog.turno}`;
+                const ocupados = ocupadosMap[key] || 0;
+                const libres = Math.max(0, prog.cantidad - ocupados);
+                const hayCupo = libres > 0;
+                if (hayCupo) disponiblesCount++;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'slot-chip' + (fechaActualSel === prog.fechaIso && turnoActualSel === prog.turno ? ' active' : '');
+                btn.disabled = !hayCupo;
+                btn.innerHTML =
+                    `<span class="slot-fecha">${aLatino(prog.fechaIso)}</span>` +
+                    `<span class="slot-turno">${prog.turno}</span>` +
+                    `<span class="slot-cupo">${hayCupo ? `${libres} cupo(s) libre(s)` : 'Sin cupos'}</span>`;
+
+                btn.onclick = () => {
+                    document.getElementById('citaInput').value = prog.fechaIso;
+                    document.getElementById('turnoInput').value = prog.turno;
+                    document.querySelectorAll('.slot-chip').forEach(el => el.classList.remove('active'));
+                    btn.classList.add('active');
+                    validarTodo();
+                };
+
+                grid.appendChild(btn);
+            }
+
+            badge.innerText = `${disponiblesCount} opción(es)`;
+        } catch (e) {
+            console.error(e);
+            badge.innerText = "Error";
+            grid.innerHTML = `<div style="font-size:12px; color:#dc2626; font-weight:700;">No se pudo cargar la disponibilidad.</div>`;
+        }
+    }
 
     function normalizarGeo(val) {
         if (!val) return "";
@@ -779,9 +972,10 @@
     }
 
     function abrirSelectorConsultorio() {
-        abrirAppSelector("Seleccionar Consultorio", CONSULTORIOS_CONFIG, (val) => {
+        abrirAppSelector("Seleccionar Consultorio", CONSULTORIOS_CONFIG, async (val) => {
             document.getElementById('consInput').value = val;
             document.getElementById('txtConsSeleccionado').innerText = val;
+            await cargarDisponibilidadConsultorio(val);
             validarTodo();
         });
     }
@@ -801,12 +995,6 @@
         dobleTurnoMismaFecha = false;
         document.getElementById('btnEnviar').disabled = true;
     }
-
-    const aLatino = (f) => {
-        if (!f) return "";
-        const parts = f.split("-");
-        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : f;
-    };
 
     async function buscarDNI() {
         const dni = document.getElementById('dniInput').value.trim();
@@ -976,7 +1164,7 @@
                 return {
                     ok: false,
                     tipo: "tope_familia",
-                    mensaje: "La familia ya tiene dos integrante con citas por este web."
+                    mensaje: "La familia ya tiene dos integrante con citas por este web. También puede intentarlo de forma presencial en el Centro de Salud Castillo Grande los días viernes de 1:30 p.m. a 3:00 p.m."
                 };
             }
 
@@ -1039,18 +1227,14 @@
         let limiteMax = 0;
         let tieneTopePersonalizado = false;
         try {
-            const rAdmin = await fetch(`${SCRIPT_ADMIN}?getTopes=true`);
-            const dAdmin = await rAdmin.json();
-            if (dAdmin && Array.isArray(dAdmin.topes)) {
-                const topeEncontrado = dAdmin.topes.find(t =>
-                    t.fecha === fecha &&
-                    String(t.consultorio || "").toUpperCase().trim() === cons.toUpperCase().trim() &&
-                    String(t.turno || "").toUpperCase().trim() === turno.toUpperCase().trim()
-                );
-                if (topeEncontrado && !isNaN(topeEncontrado.cantidad) && topeEncontrado.cantidad !== "") {
-                    limiteMax = Number(topeEncontrado.cantidad);
-                    tieneTopePersonalizado = true;
-                }
+            const topeEncontrado = topesCache.find(t =>
+                normalizarFechaIso(t.fecha) === fecha &&
+                String(t.consultorio || "").toUpperCase().trim() === cons.toUpperCase().trim() &&
+                String(t.turno || "").toUpperCase().trim() === turno.toUpperCase().trim()
+            );
+            if (topeEncontrado && !isNaN(topeEncontrado.cantidad) && topeEncontrado.cantidad !== "") {
+                limiteMax = Number(topeEncontrado.cantidad);
+                tieneTopePersonalizado = true;
             }
         } catch (e) {}
 
@@ -1078,9 +1262,27 @@
         }
     };
 
-    document.getElementById('citaInput').addEventListener('change', validarTodo);
-    document.getElementById('turnoInput').addEventListener('change', validarTodo);
-    document.getElementById('consInput').addEventListener('change', validarTodo);
+    document.getElementById('citaInput').addEventListener('change', () => {
+        const f = document.getElementById('citaInput').value;
+        const t = document.getElementById('turnoInput').value.toUpperCase().trim();
+        document.querySelectorAll('.slot-chip').forEach(chip => {
+            const fechaChip = chip.querySelector('.slot-fecha')?.innerText || "";
+            const turnoChip = chip.querySelector('.slot-turno')?.innerText || "";
+            chip.classList.toggle('active', fechaChip === aLatino(f) && turnoChip === t);
+        });
+        validarTodo();
+    });
+
+    document.getElementById('turnoInput').addEventListener('change', () => {
+        const f = document.getElementById('citaInput').value;
+        const t = document.getElementById('turnoInput').value.toUpperCase().trim();
+        document.querySelectorAll('.slot-chip').forEach(chip => {
+            const fechaChip = chip.querySelector('.slot-fecha')?.innerText || "";
+            const turnoChip = chip.querySelector('.slot-turno')?.innerText || "";
+            chip.classList.toggle('active', fechaChip === aLatino(f) && turnoChip === t);
+        });
+        validarTodo();
+    });
 
     document.getElementById('citaForm').addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -1100,14 +1302,14 @@
         }
         if (geoExcedeLimiteMes) {
             lanzarModal(
-                "La familia ya tiene dos integrante con citas por este web.",
+                "La familia ya tiene dos integrante con citas por este web. También puede intentarlo de forma presencial en el Centro de Salud Castillo Grande los días viernes de 1:30 p.m. a 3:00 p.m.",
                 "🚫"
             );
             return;
         }
         if (dobleTurnoMismaFecha) {
             lanzarModal(
-                "El mismo DNI no puede sacar cita en doble turno (mañana y tarde)",
+                "El mismo DNI no puede sacar cita en doble turno (mañana y tarde) en ningún servicio para la misma fecha.",
                 "🚫"
             );
             return;
@@ -1187,6 +1389,7 @@
 
             window.open(urlConfirmWa, "_blank", "noopener,noreferrer");
             btn.innerText = "CITA REGISTRADA";
+            await cargarDisponibilidadConsultorio(consultorio);
         } catch (error) {
             console.error(error);
             lanzarModal("Error al procesar el registro.", "❌");
