@@ -1,9 +1,8 @@
-<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>MODULO 2028 CITAS | Castillo Grande</title>
+    <title>2027</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -537,7 +536,7 @@
         </div>
         <div class="header-presencial-pill">
             <i class="fa-solid fa-calendar-check"></i>
-            <span>Atención presencial: Viernes de 1:30 p.m. a 3:00 p.m.</span>
+            <span>Tambien puede reservar cita presencial: Viernes de 1:30 p.m. a 3:00 p.m.</span>
         </div>
     </header>
 
@@ -662,7 +661,7 @@
 
     let geoValidaEnCenso = false;
     let geoExcedeLimiteMes = false;
-    let dobleTurnoMismaFecha = false;
+    let dniYaTieneCita = false;
     let topesCache = [];
     let selectorCallbackActual = null;
     let opcionesSelectorActual = [];
@@ -697,6 +696,35 @@
         document.getElementById('turnoInput').value = "";
         document.getElementById('turnoDisplay').value = "";
         document.getElementById('edadInput').value = "";
+        document.querySelectorAll('.slot-chip').forEach(el => el.classList.remove('active'));
+    }
+
+    function limpiarFormularioCompleto() {
+        document.getElementById('dniInput').value = "";
+        document.getElementById('nombreVisibleInput').value = "";
+        document.getElementById('nombreCompletoHidden').value = "";
+        document.getElementById('nacInput').value = "";
+        document.getElementById('finalNac').value = "";
+        document.getElementById('finalCita').value = "";
+        document.getElementById('hcHidden').value = "";
+        document.getElementById('telHidden').value = "";
+        document.getElementById('tel2Hidden').value = "";
+        document.getElementById('sectorHidden').value = "";
+        document.getElementById('finalGps').value = "";
+        geoValidaEnCenso = false;
+        geoExcedeLimiteMes = false;
+        dniYaTieneCita = false;
+        limpiarSlotSeleccionado();
+        const geoBox = document.getElementById('geoStatusBox');
+        geoBox.style.display = 'none';
+        document.getElementById('geoStatusText').innerHTML = "";
+        document.getElementById('geoActionButtons').innerHTML = "";
+        const infoDiv = document.getElementById('infoCitas');
+        infoDiv.style.display = 'none';
+        document.getElementById('textoContador').innerText = "Seleccione una fecha y turno disponible.";
+        const btn = document.getElementById('btnEnviar');
+        btn.disabled = true;
+        btn.innerText = "GUARDAR CITA";
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -956,7 +984,7 @@
         document.getElementById('finalGps').value = "";
         geoValidaEnCenso = false;
         geoExcedeLimiteMes = false;
-        dobleTurnoMismaFecha = false;
+        dniYaTieneCita = false;
         document.getElementById('btnEnviar').disabled = true;
     }
 
@@ -1062,44 +1090,55 @@
         document.getElementById('edadInput').value = resultado;
     }
 
-    async function validarReglasFamiliaYDobleTurno(fechaIso, dniActual, geoActual) {
+    async function validarReglasFamiliaYCitaUnica(fechaIso, dniActual, geoActual) {
+        const hoyIso = toIsoLocal(new Date());
         const [anioStr, mesStr] = fechaIso.split("-");
         const desdeMes = `${anioStr}-${mesStr}-01`;
         const ultimoDia = new Date(Number(anioStr), Number(mesStr), 0).getDate();
         const hastaMes = `${anioStr}-${mesStr}-${String(ultimoDia).padStart(2, "0")}`;
 
+        const desdeConsulta = hoyIso < desdeMes ? hoyIso : desdeMes;
+        const hastaConsulta = `${Number(anioStr) + 1}-12-31`;
+
         try {
-            const url = `${SCRIPT_CITAS}?obtenerCitadosWeb=true&desde=${desdeMes}&hasta=${hastaMes}&cons=TODOS&turno=TODOS`;
+            const url = `${SCRIPT_CITAS}?obtenerCitadosWeb=true&desde=${desdeConsulta}&hasta=${hastaConsulta}&cons=TODOS&turno=TODOS`;
             const res = await fetch(url);
             const json = await res.json();
             const registros = Array.isArray(json?.data) ? json.data : [];
 
-            const fechaLatinoSel = aLatino(fechaIso);
-            const dnisEnMismaGeo = new Set();
-            let tieneDobleTurnoEnFecha = false;
+            const dnisEnMismaGeoMes = new Set();
+            let citaExistenteDni = null;
 
             for (const row of registros) {
                 const geoRow = normalizarGeo(row.GPS || row.gps || "");
                 const dniRow = String(row.DNI || row.dni || "").trim();
-                const fechaRow = String(row.FECHA_CITA || row.fecha || "").trim();
+                const fechaRowRaw = String(row.FECHA_CITA || row.fecha || "").trim();
+                const fechaRowIso = normalizarFechaIso(fechaRowRaw);
 
-                if (geoRow && geoRow === geoActual && dniRow) {
-                    dnisEnMismaGeo.add(dniRow);
+                if (dniRow === dniActual && fechaRowIso && fechaRowIso >= hoyIso) {
+                    citaExistenteDni = fechaRowRaw || aLatino(fechaRowIso);
                 }
-                if (dniRow === dniActual && fechaRow === fechaLatinoSel) {
-                    tieneDobleTurnoEnFecha = true;
+
+                if (
+                    geoRow &&
+                    geoRow === geoActual &&
+                    dniRow &&
+                    fechaRowIso >= desdeMes &&
+                    fechaRowIso <= hastaMes
+                ) {
+                    dnisEnMismaGeoMes.add(dniRow);
                 }
             }
 
-            if (tieneDobleTurnoEnFecha) {
+            if (citaExistenteDni) {
                 return {
                     ok: false,
-                    tipo: "doble_turno",
-                    mensaje: `El DNI ya tiene una cita registrada el ${fechaLatinoSel}. No se permite doble turno en ningún servicio.`
+                    tipo: "cita_unica",
+                    mensaje: `Este DNI ya tiene una cita registrada (${citaExistenteDni}). Solo se permite una cita por DNI.`
                 };
             }
 
-            if (!dnisEnMismaGeo.has(dniActual) && dnisEnMismaGeo.size >= MAX_DNI_POR_GEOREFERENCIA_MES) {
+            if (!dnisEnMismaGeoMes.has(dniActual) && dnisEnMismaGeoMes.size >= MAX_DNI_POR_GEOREFERENCIA_MES) {
                 return {
                     ok: false,
                     tipo: "tope_familia",
@@ -1109,7 +1148,7 @@
 
             return { ok: true };
         } catch (e) {
-            console.warn("No se pudo validar reglas familiares / doble turno:", e);
+            console.warn("No se pudo validar reglas familiares / cita única:", e);
             return { ok: true };
         }
     }
@@ -1124,7 +1163,7 @@
 
         calcularEdadCita();
         geoExcedeLimiteMes = false;
-        dobleTurnoMismaFecha = false;
+        dniYaTieneCita = false;
 
         if (!fecha || !turno || !cons || dni.length !== 8 || !geoValidaEnCenso || !geo) {
             btn.disabled = true;
@@ -1132,7 +1171,7 @@
             return;
         }
 
-        const checkReglas = await validarReglasFamiliaYDobleTurno(fecha, dni, geo);
+        const checkReglas = await validarReglasFamiliaYCitaUnica(fecha, dni, geo);
         if (!checkReglas.ok) {
             if (checkReglas.tipo === "tope_familia") {
                 geoExcedeLimiteMes = true;
@@ -1141,11 +1180,11 @@
                 btn.innerText = "FAMILIA SUPERÓ TOPE";
                 return;
             }
-            if (checkReglas.tipo === "doble_turno") {
-                dobleTurnoMismaFecha = true;
+            if (checkReglas.tipo === "cita_unica") {
+                dniYaTieneCita = true;
                 setGeoEstadoSimple("err", `<i class="fa-solid fa-ban"></i> ${checkReglas.mensaje}`);
                 btn.disabled = true;
-                btn.innerText = "DOBLE TURNO NO PERMITIDO";
+                btn.innerText = "DNI YA TIENE CITA";
                 return;
             }
         }
@@ -1178,9 +1217,10 @@
         infoDiv.style.display = 'flex';
 
         if (pacienteDuplicado) {
+            dniYaTieneCita = true;
             textoContador.innerHTML = `<b style="color:#ef4444;">EL PACIENTE YA TIENE CITA EN EL SERVICIO PARA LA FECHA Y TURNO.</b>`;
             btn.disabled = true;
-            btn.innerText = "PACIENTE YA CITADO EN ESTE TURNO";
+            btn.innerText = "DNI YA TIENE CITA";
         } else if (!tieneTopePersonalizado) {
             textoContador.innerHTML = `<b style="color:#ef4444;">NO HAY PROGRAMACIÓN CONFIGURADA PARA ESTA FECHA Y TURNO.</b>`;
             btn.disabled = true;
@@ -1202,7 +1242,7 @@
 
         const dni = document.getElementById('dniInput').value.trim();
         const fechaIso = document.getElementById('citaInput').value;
-        const turno = document.getElementById('turnoInput').value;
+        const turno = document.getElementById('turnoInput').value.toUpperCase().trim();
         const geo = normalizarGeo(document.getElementById('finalGps').value);
 
         if (!geoValidaEnCenso || !geo) {
@@ -1221,9 +1261,9 @@
             );
             return;
         }
-        if (dobleTurnoMismaFecha) {
+        if (dniYaTieneCita) {
             lanzarModal(
-                "El mismo DNI no puede sacar cita en doble turno (mañana y tarde) en ningún servicio para la misma fecha.",
+                "Este DNI ya tiene una cita registrada. Solo se permite una cita por DNI.",
                 "🚫"
             );
             return;
@@ -1265,6 +1305,10 @@
             const telRegistrado = document.getElementById('telHidden').value || document.getElementById('tel2Hidden').value;
             const telWa = normalizarTelefonoPeru(telRegistrado);
 
+            const indicacionTriaje = turno === "MAÑANA"
+                ? "Deberá estar en triaje antes de las 8:00 a.m."
+                : "Deberá estar en triaje antes de las 2:00 p.m.";
+
             if (!telWa) {
                 renderOrientacionActualizacionWhatsApp(
                     dni,
@@ -1272,7 +1316,8 @@
                     "número de WhatsApp y grupo familiar",
                     true
                 );
-                btn.innerText = "CITA REGISTRADA";
+                limpiarFormularioCompleto();
+                await cargarDisponibilidadConsultorio(consultorio);
                 return;
             }
 
@@ -1283,19 +1328,19 @@
                 `Consultorio: ${consultorio}\n` +
                 `Fecha: ${fechaLatino}\n` +
                 `Turno: ${turno}\n` +
-                `Recuerde llegar 15 minutos antes.`;
+                `${indicacionTriaje}`;
 
             const urlConfirmWa = `https://wa.me/${telWa}?text=${encodeURIComponent(textoConfirmacion)}`;
 
             lanzarModal(
-                `Cita registrada correctamente para <b>${nombreCorto}</b>.<br>Consultorio: <b>${consultorio}</b> · Fecha: <b>${fechaLatino}</b> · Turno: <b>${turno}</b>`,
+                `Cita registrada correctamente para <b>${nombreCorto}</b>.<br>Consultorio: <b>${consultorio}</b> · Fecha: <b>${fechaLatino}</b> · Turno: <b>${turno}</b><br>${indicacionTriaje}`,
                 "✅",
                 `<a class="btn-whatsapp-action" href="${urlConfirmWa}" target="_blank" rel="noopener noreferrer">` +
                 `<i class="fa-brands fa-whatsapp" style="font-size:18px;"></i> Enviar confirmación al WhatsApp ${telRegistrado}</a>`
             );
 
             window.open(urlConfirmWa, "_blank", "noopener,noreferrer");
-            btn.innerText = "CITA REGISTRADA";
+            limpiarFormularioCompleto();
             await cargarDisponibilidadConsultorio(consultorio);
         } catch (error) {
             console.error(error);
