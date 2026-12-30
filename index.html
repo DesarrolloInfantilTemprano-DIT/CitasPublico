@@ -2,7 +2,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CitasPlaneta</title>
+    <title>CitasModernas</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -847,6 +847,8 @@
     ];
 
     const MAX_DNI_POR_GEOREFERENCIA_MES = 2;
+    // 👉 CAMBIA AQUÍ EL NÚMERO FIJO DE DÍAS A PARTIR DE LA FECHA ACTUAL (ej. 7, 15, 30):
+    const DIAS_BLOQUEO_FAMILIA_DESDE_HOY = 7;
     const WHATSAPP_ACTUALIZACION = '51956113989';
     let enlaceMapaGPS = "";
 
@@ -882,6 +884,12 @@
         const m = String(dateObj.getMonth() + 1).padStart(2, "0");
         const d = String(dateObj.getDate()).padStart(2, "0");
         return `${y}-${m}-${d}`;
+    }
+
+    function sumarDiasIso(fechaIso, dias) {
+        const [y, m, d] = fechaIso.split("-").map(Number);
+        const dt = new Date(y, m - 1, d + dias);
+        return toIsoLocal(dt);
     }
 
     function normalizarFechaIso(valor) {
@@ -1425,13 +1433,11 @@
 
     async function validarReglasFamiliaYCitaUnica(fechaIso, dniActual, geoActual) {
         const hoyIso = toIsoLocal(new Date());
-        const [anioStr, mesStr] = fechaIso.split("-");
-        const desdeMes = `${anioStr}-${mesStr}-01`;
-        const ultimoDia = new Date(Number(anioStr), Number(mesStr), 0).getDate();
-        const hastaMes = `${anioStr}-${mesStr}-${String(ultimoDia).padStart(2, "0")}`;
+        const diasVentana = Math.max(0, Number(DIAS_BLOQUEO_FAMILIA_DESDE_HOY) || 7);
+        const hastaVentanaIso = sumarDiasIso(hoyIso, diasVentana);
 
-        const desdeConsulta = hoyIso < desdeMes ? hoyIso : desdeMes;
-        const hastaConsulta = `${Number(anioStr) + 1}-12-31`;
+        const desdeConsulta = hoyIso;
+        const hastaConsulta = `${Number(hoyIso.slice(0, 4)) + 1}-12-31`;
 
         try {
             const url = `${SCRIPT_CITAS}?obtenerCitadosWeb=true&desde=${desdeConsulta}&hasta=${hastaConsulta}&cons=TODOS&turno=TODOS`;
@@ -1439,7 +1445,7 @@
             const json = await res.json();
             const registros = Array.isArray(json?.data) ? json.data : [];
 
-            const dnisEnMismaGeoMes = new Set();
+            const dnisEnMismaGeoVentana = new Set();
             let citaExistenteDni = null;
 
             for (const row of registros) {
@@ -1456,10 +1462,10 @@
                     geoRow &&
                     geoRow === geoActual &&
                     dniRow &&
-                    fechaRowIso >= desdeMes &&
-                    fechaRowIso <= hastaMes
+                    fechaRowIso >= hoyIso &&
+                    fechaRowIso <= hastaVentanaIso
                 ) {
-                    dnisEnMismaGeoMes.add(dniRow);
+                    dnisEnMismaGeoVentana.add(dniRow);
                 }
             }
 
@@ -1471,11 +1477,11 @@
                 };
             }
 
-            if (!dnisEnMismaGeoMes.has(dniActual) && dnisEnMismaGeoMes.size >= MAX_DNI_POR_GEOREFERENCIA_MES) {
+            if (!dnisEnMismaGeoVentana.has(dniActual) && dnisEnMismaGeoVentana.size >= MAX_DNI_POR_GEOREFERENCIA_MES) {
                 return {
                     ok: false,
                     tipo: "tope_familia",
-                    mensaje: "La familia ya tiene dos integrante con citas por este web. También puede intentarlo de forma presencial en el Centro de Salud los días viernes de 1:30 p.m. a 3:00 p.m."
+                    mensaje: `La familia ya tiene dos integrantes con citas en los próximos ${diasVentana} días por este web. También puede intentarlo de forma presencial en el Centro de Salud los días viernes de 1:30 p.m. a 3:00 p.m.`
                 };
             }
 
@@ -1590,7 +1596,7 @@
         }
         if (geoExcedeLimiteMes) {
             lanzarModal(
-                "La familia ya tiene dos integrante con citas por este web. También puede intentarlo de forma presencial en el Centro de Salud Castillo Grande los días viernes de 1:30 p.m. a 3:00 p.m.",
+                `La familia ya tiene dos integrantes con citas en los próximos ${DIAS_BLOQUEO_FAMILIA_DESDE_HOY} días por este web. También puede intentarlo de forma presencial en el Centro de Salud Castillo Grande los días viernes de 1:30 p.m. a 3:00 p.m.`,
                 "🚫"
             );
             return;
