@@ -2,7 +2,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Citas2025</title>
+    <title>Citas2023-56as</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -685,8 +685,8 @@
 
                     <div class="field-group">
                         <label for="waActivoInput">Número de celular activo en WhatsApp</label>
-                        <input type="tel" id="waActivoInput" maxlength="9" required placeholder="Ej. 9XXXXXXXX"
-                               oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 9)">
+                        <input type="tel" id="waActivoInput" maxlength="15" required placeholder="Ej. 9XXXXXXXX"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 15)">
                     </div>
 
                     <div class="field-group">
@@ -1074,8 +1074,7 @@
 
     function limpiarCelular(valor) {
         if (!valor) return "";
-        const soloDigitos = String(valor).replace(/\D/g, "");
-        return soloDigitos.length >= 9 ? soloDigitos.slice(-9) : "";
+        return String(valor).replace(/\D/g, "");
     }
 
     function extraerSoloNombre(nombreCompleto) {
@@ -1167,10 +1166,10 @@
             return;
         }
 
-        if (waActivo.length !== 9) {
+        if (!waActivo || waActivo.length < 9) {
             if (estado) {
                 estado.classList.add('error');
-                estado.textContent = "Ingresa un número de celular activo en WhatsApp de 9 dígitos.";
+                estado.textContent = "Completa el campo Número de celular activo en WhatsApp.";
             }
             return;
         }
@@ -1225,7 +1224,7 @@
     function reabrirModalActualizacion(dni, motivoCorto, _telRegistrado) {
         mostrarBloqueActualizacionViernes(motivoCorto, "", dni);
         lanzarModal(
-            `<div><b>DNI ${dni}</b> — ${motivoCorto}</div>`,
+            `<div><b>DNI ${dni}</b>${motivoCorto ? ` — ${motivoCorto}` : ""}</div>`,
             "🗓️",
             "",
             true
@@ -1361,7 +1360,7 @@
                 mostrarAlertaActualizacionDatos(
                     dni,
                     "DNI sin georreferencia",
-                    "Aún no se tiene registrada la georreferencia para mostrar los datos de la cita.",
+                    "",
                     tel1 || tel2
                 );
                 return;
@@ -1584,7 +1583,7 @@
             mostrarAlertaActualizacionDatos(
                 dni,
                 "DNI sin georreferencia en el sistema.",
-                "Aún no se tiene registrada la georreferencia para mostrar los datos de la cita.",
+                "",
                 telRegistrado
             );
             return;
