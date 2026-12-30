@@ -2,7 +2,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CitasModernas</title>
+    <title>Citas2025</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -671,7 +671,7 @@
             <div class="aviso-viernes">
                 <span class="aviso-icono">🗓️</span>
                 <div id="mensajeViernes">
-                    Recuerda que los datos que enviará se actualizarán en el trasncurso de 7 dias, mientras dure este trámite, puede reservar citar presencial este viernes.
+                    Recuerda que los datos que enviará se actualizarán en el transcurso de 7 días; mientras dure este trámite, puede reservar cita presencial este viernes.
                 </div>
             </div>
 
@@ -680,12 +680,12 @@
                 <div class="form-grid">
                     <div class="field-group">
                         <label for="familiaDnisInput">DNI de cada uno de los integrantes de familia</label>
-                        <textarea id="familiaDnisInput" required placeholder="Ej. Padre: 12345678, Madre: 87654321, Niño/a: 94568395"></textarea>
+                        <textarea id="familiaDnisInput" required placeholder="Ej. Padre: 00000012, Madre: 87654321, Niño/a: 94568395"></textarea>
                     </div>
 
                     <div class="field-group">
                         <label for="waActivoInput">Número de celular activo en WhatsApp</label>
-                        <input type="tel" id="waActivoInput" maxlength="9" required placeholder="Ej. 000"
+                        <input type="tel" id="waActivoInput" maxlength="9" required placeholder="Ej. 9XXXXXXXX"
                                oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 9)">
                     </div>
 
@@ -746,7 +746,7 @@
         </div>
         <div class="header-presencial-pill">
             <i class="fa-solid fa-calendar-check"></i>
-            <span>Tambien puede reservar cita presencial los Viernes de 1:30 p.m. a 3:00 p.m.</span>
+            <span>También puede reservar cita presencial los viernes de 1:30 p.m. a 3:00 p.m.</span>
         </div>
     </header>
 
@@ -1088,10 +1088,9 @@
         return limpio.split(" ")[0] || limpio;
     }
 
-    function mostrarBloqueActualizacionViernes(motivoTexto = "", prefillCelular = "", prefillDni = "") {
+    function mostrarBloqueActualizacionViernes(motivoTexto = "", _prefillCelular = "", prefillDni = "") {
         const bloqueViernes = document.getElementById('bloqueActualizacionViernes');
         const mensajeViernes = document.getElementById('mensajeViernes');
-        const waInput = document.getElementById('waActivoInput');
         const dnisInput = document.getElementById('familiaDnisInput');
         const estado = document.getElementById('estadoViernes');
 
@@ -1102,20 +1101,12 @@
             estado.textContent = "";
         }
 
-        const celLimpio = limpiarCelular(prefillCelular);
-        if (celLimpio.length === 9 && waInput && !waInput.value.trim()) {
-            waInput.value = celLimpio;
-        }
-
         if (prefillDni && dnisInput && !dnisInput.value.trim()) {
-            dnisInput.placeholder = `Ej. Padre: ${prefillDni}, Madre: 87654321`;
+            dnisInput.placeholder = `Ej. Padre: 00000012, Madre: 87654321`;
         }
 
-        if (motivoTexto) {
-            mensajeViernes.innerHTML = `${motivoTexto} Recuerda que los datos que enviará se actualizarán en el trasncurso de 7 dias, mientras dure este trámite, puede reservar citar presencial este viernes.`;
-        } else {
-            mensajeViernes.innerHTML = `Recuerda que los datos que enviará se actualizarán en el trasncurso de 7 dias, mientras dure este trámite, puede reservar citar presencial este viernes.`;
-        }
+        const baseNota = "Recuerda que los datos que enviará se actualizarán en el transcurso de 7 días; mientras dure este trámite, puede reservar cita presencial este viernes.";
+        mensajeViernes.innerHTML = motivoTexto ? `${motivoTexto} ${baseNota}` : baseNota;
 
         bloqueViernes.style.display = 'block';
     }
@@ -1196,7 +1187,7 @@
         const linkMapa = enlaceMapaGPS || (coordMatch ? `https://maps.google.com/?q=${coordMatch[1]},${coordMatch[2]}` : "");
 
         const lineas = [
-            `En este mensaje le envío los numero de dni de cada uno de los integrande de familia, un número de celular activo en whatsapp y la ubicación actual, para que el transcuros e 7 días me lo pueda actualizar.`,
+            `En este mensaje le envío los números de DNI de cada uno de los integrantes de familia, un número de celular activo en WhatsApp y la ubicación actual, para que en el transcurso de 7 días me lo puedan actualizar.`,
             ...(dniConsultado ? [`• DNI consultado: ${dniConsultado}`] : []),
             `• DNI integrantes de familia: ${familiaDnis}`,
             `• Celular activo en WhatsApp: ${waActivo}`,
@@ -1217,7 +1208,7 @@
     function mostrarAlertaActualizacionDatos(dni, tituloError, motivoCorto, telRegistrado = "") {
         const resumenCaja =
             `<div><i class="fa-solid fa-triangle-exclamation"></i> <b>${tituloError}</b></div>` +
-            `<div>Complete el formulario </div>`;
+            `<div>Complete el formulario</div>`;
 
         const box = document.getElementById('geoStatusBox');
         box.style.display = 'flex';
@@ -1227,12 +1218,12 @@
             `<button type="button" class="btn-whatsapp-action" onclick="reabrirModalActualizacion('${dni}', '${motivoCorto.replace(/'/g, "\\'")}', '${String(telRegistrado).replace(/'/g, "\\'")}')">` +
             `<i class="fa-solid fa-file-pen"></i> Abrir formulario de actualización</button>`;
 
-        mostrarBloqueActualizacionViernes(motivoCorto, telRegistrado, dni);
+        mostrarBloqueActualizacionViernes(motivoCorto, "", dni);
         lanzarModal(resumenCaja, "🗓️", "", true);
     }
 
-    function reabrirModalActualizacion(dni, motivoCorto, telRegistrado) {
-        mostrarBloqueActualizacionViernes(motivoCorto, telRegistrado, dni);
+    function reabrirModalActualizacion(dni, motivoCorto, _telRegistrado) {
+        mostrarBloqueActualizacionViernes(motivoCorto, "", dni);
         lanzarModal(
             `<div><b>DNI ${dni}</b> — ${motivoCorto}</div>`,
             "🗓️",
@@ -1369,7 +1360,7 @@
                 geoValidaEnCenso = false;
                 mostrarAlertaActualizacionDatos(
                     dni,
-                    "DNI sin georeferencia",
+                    "DNI sin georreferencia",
                     "Aún no se tiene registrada la georreferencia para mostrar los datos de la cita.",
                     tel1 || tel2
                 );
@@ -1592,7 +1583,7 @@
             const telRegistrado = document.getElementById('telHidden').value || document.getElementById('tel2Hidden').value;
             mostrarAlertaActualizacionDatos(
                 dni,
-                "DNI sin georeferencia el sistema.",
+                "DNI sin georreferencia en el sistema.",
                 "Aún no se tiene registrada la georreferencia para mostrar los datos de la cita.",
                 telRegistrado
             );
