@@ -2,7 +2,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Citas2027</title>
+    <title>CitasModernas</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -671,7 +671,7 @@
             <div class="aviso-viernes">
                 <span class="aviso-icono">🗓️</span>
                 <div id="mensajeViernes">
-                    Aún no se tiene registrada la georreferencia para mostrar los datos de la cita. Completa el formulario y envíalo por WhatsApp para que el próximo viernes puedan actualizar tus datos.
+                    Recuerda que los datos que enviará se actualizarán en el trasncurso de 7 dias, mientras dure este trámite, puede reservar citar presencial este viernes.
                 </div>
             </div>
 
@@ -710,7 +710,7 @@
 
                 <div id="estadoViernes" class="estado-viernes"></div>
                 <div id="mensajeEnviadoFeliz" class="mensaje-enviado-feliz">
-                    😊 ¡Listo! Tu mensaje se abrió para enviar. ¡Que tengas un excelente día! 😊
+                    😊 ¡Que tengas un excelente día! 😊
                 </div>
             </form>
         </section>
@@ -746,7 +746,7 @@
         </div>
         <div class="header-presencial-pill">
             <i class="fa-solid fa-calendar-check"></i>
-            <span>Tambien puede reservar cita presencial: Viernes de 1:30 p.m. a 3:00 p.m.</span>
+            <span>Tambien puede reservar cita presencial los Viernes de 1:30 p.m. a 3:00 p.m.</span>
         </div>
     </header>
 
@@ -1112,9 +1112,9 @@
         }
 
         if (motivoTexto) {
-            mensajeViernes.innerHTML = `${motivoTexto} Completa el formulario y envíalo por WhatsApp para que el próximo viernes puedan actualizar tus datos.`;
+            mensajeViernes.innerHTML = `${motivoTexto} Recuerda que los datos que enviará se actualizarán en el trasncurso de 7 dias, mientras dure este trámite, puede reservar citar presencial este viernes.`;
         } else {
-            mensajeViernes.innerHTML = `Aún no se tiene registrada la georreferencia para mostrar los datos de la cita. Completa el formulario y envíalo por WhatsApp para que el próximo viernes puedan actualizar tus datos.`;
+            mensajeViernes.innerHTML = `Recuerda que los datos que enviará se actualizarán en el trasncurso de 7 dias, mientras dure este trámite, puede reservar citar presencial este viernes.`;
         }
 
         bloqueViernes.style.display = 'block';
@@ -1196,7 +1196,7 @@
         const linkMapa = enlaceMapaGPS || (coordMatch ? `https://maps.google.com/?q=${coordMatch[1]},${coordMatch[2]}` : "");
 
         const lineas = [
-            `En este mensaje le envío los numero de dni de cada uno de los integrande de familia, un número de ceular activo en whatsapp y la ubicación actual, para que el proximo viernes me lo pueda actualizar mis datos.`,
+            `En este mensaje le envío los numero de dni de cada uno de los integrande de familia, un número de celular activo en whatsapp y la ubicación actual, para que el transcuros e 7 días me lo pueda actualizar.`,
             ...(dniConsultado ? [`• DNI consultado: ${dniConsultado}`] : []),
             `• DNI integrantes de familia: ${familiaDnis}`,
             `• Celular activo en WhatsApp: ${waActivo}`,
@@ -1592,7 +1592,7 @@
             const telRegistrado = document.getElementById('telHidden').value || document.getElementById('tel2Hidden').value;
             mostrarAlertaActualizacionDatos(
                 dni,
-                "DNI sin georeferencia (Columna L) en el Censo.",
+                "DNI sin georeferencia el sistema.",
                 "Aún no se tiene registrada la georreferencia para mostrar los datos de la cita.",
                 telRegistrado
             );
