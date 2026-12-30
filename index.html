@@ -680,7 +680,7 @@
                 <div class="form-grid">
                     <div class="field-group">
                         <label for="familiaDnisInput">DNI de cada uno de los integrantes de familia</label>
-                        <textarea id="familiaDnisInput" required placeholder="Ej. Titular: 12345678, Mamá/Papá: 87654321, Niño/a: 94568395"></textarea>
+                        <textarea id="familiaDnisInput" required placeholder="Ej. Padre: 12345678, Madre: 87654321, Niño/a: 94568395"></textarea>
                     </div>
 
                     <div class="field-group">
@@ -706,7 +706,7 @@
                 <button type="submit" class="btn-whatsapp">
                     Enviar
                 </button>
-                <p class="nota-destino">Se abrirá WhatsApp con tu mensaje listo para enviar.</p>
+                <p class="nota-destino">Se abrirá WhatsApp</p>
 
                 <div id="estadoViernes" class="estado-viernes"></div>
                 <div id="mensajeEnviadoFeliz" class="mensaje-enviado-feliz">
@@ -1108,11 +1108,11 @@
         }
 
         if (prefillDni && dnisInput && !dnisInput.value.trim()) {
-            dnisInput.placeholder = `Ej. Titular/Paciente: ${prefillDni}, Mamá/Papá: 87654321`;
+            dnisInput.placeholder = `Ej. Padre: ${prefillDni}, Madre: 87654321`;
         }
 
         if (motivoTexto) {
-            mensajeViernes.innerHTML = `${motivoTexto} Recuerda que puedes actualizar tus datos los <strong>días viernes</strong>. Completa el formulario y envíalo por WhatsApp para que el próximo viernes puedan actualizar tus datos.`;
+            mensajeViernes.innerHTML = `${motivoTexto} Completa el formulario y envíalo por WhatsApp para que el próximo viernes puedan actualizar tus datos.`;
         } else {
             mensajeViernes.innerHTML = `Aún no se tiene registrada la georreferencia para mostrar los datos de la cita. Completa el formulario y envíalo por WhatsApp para que el próximo viernes puedan actualizar tus datos.`;
         }
@@ -1217,8 +1217,7 @@
     function mostrarAlertaActualizacionDatos(dni, tituloError, motivoCorto, telRegistrado = "") {
         const resumenCaja =
             `<div><i class="fa-solid fa-triangle-exclamation"></i> <b>${tituloError}</b></div>` +
-            `<div>Complete el formulario de actualización a continuación para enviarlo por WhatsApp al <b>956113989</b>. ` +
-            `También puede acercarse presencialmente los viernes de 1:30 p.m. a 3:00 p.m.</div>`;
+            `<div>Complete el formulario </div>`;
 
         const box = document.getElementById('geoStatusBox');
         box.style.display = 'flex';
@@ -1346,7 +1345,7 @@
 
             if (!respCenso || respCenso.status === "error") {
                 setGeoEstadoSimple("err", "DNI no encontrado en el Censo.");
-                lanzarModal("Usuario nuevo. Registre los datos del paciente en el Módulo de Censo o acuda presencialmente los viernes de 1:30 p.m. a 3:00 p.m.", "🚫");
+                lanzarModal("Usuario nuevo. Registre los datos del paciente en el Módulo de Censo", "🚫");
                 return;
             }
 
@@ -1382,7 +1381,7 @@
                 geoValidaEnCenso = false;
                 mostrarAlertaActualizacionDatos(
                     dni,
-                    "No cuenta con un número de celular activo en WhatsApp en el Censo.",
+                    "No cuenta con un número de celular activo en WhatsApp en el sistema.",
                     "Aún no se tiene registrado un número de celular válido en WhatsApp para confirmar la cita.",
                     tel1 || tel2
                 );
@@ -1391,7 +1390,7 @@
 
             geoValidaEnCenso = true;
             ocultarBloqueActualizacionViernes();
-            setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Georeferencia y WhatsApp verificados en el Censo.`);
+            setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Datos obligatorios verificados en el Censo.`);
 
             calcularEdadCita();
             validarTodo();
@@ -1486,7 +1485,7 @@
                 return {
                     ok: false,
                     tipo: "tope_familia",
-                    mensaje: "La familia ya tiene dos integrante con citas por este web. También puede intentarlo de forma presencial en el Centro de Salud Castillo Grande los días viernes de 1:30 p.m. a 3:00 p.m."
+                    mensaje: "La familia ya tiene dos integrante con citas por este web. También puede intentarlo de forma presencial en el Centro de Salud los días viernes de 1:30 p.m. a 3:00 p.m."
                 };
             }
 
@@ -1533,7 +1532,7 @@
             }
         }
 
-        setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Georeferencia y WhatsApp verificados en el Censo.`);
+        setGeoEstadoSimple("ok", `<i class="fa-solid fa-circle-check"></i> Datos obligatorios verificados en el sistema.`);
 
         const fLatino = aLatino(fecha);
         const urlValidacion = `${SCRIPT_CITAS}?validarCupo=true&fecha=${fLatino}&turno=${encodeURIComponent(turno)}&consultorio=${encodeURIComponent(cons)}&dni=${dni}`;
