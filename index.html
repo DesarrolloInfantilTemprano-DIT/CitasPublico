@@ -794,7 +794,7 @@
 
                 <div class="slots-panel">
                     <div class="slots-panel-header">
-                        <span><i class="fa-solid fa-bolt" style="color:var(--primary);"></i> Fechas y turnos disponibles (próximos 7 días)</span>
+                        <span><i class="fa-solid fa-bolt" style="color:var(--primary);"></i> Fechas y turnos disponibles (7 días desde el 3.er día)</span>
                         <span id="slotsEstadoBadge" style="color:#4f46e5;">Cargando...</span>
                     </div>
                     <div id="slotsGrid" class="slots-grid">
@@ -852,6 +852,8 @@
     const MAX_DNI_POR_GEOREFERENCIA_MES = 2;
     // 👉 CAMBIA AQUÍ EL NÚMERO FIJO DE DÍAS A PARTIR DE LA FECHA ACTUAL (ej. 7, 15, 30):
     const DIAS_BLOQUEO_FAMILIA_DESDE_HOY = 7;
+    // 👉 DÍAS DE DESPLAZAMIENTO DESDE HOY PARA INICIAR LA VENTANA (2 = tercer día, ej. 31/12 -> 02/01):
+    const DIAS_INICIO_VENTANA_DESDE_HOY = 2;
     const WHATSAPP_ACTUALIZACION = '51956113989';
     let enlaceMapaGPS = "";
 
@@ -967,8 +969,10 @@
         const grid = document.getElementById('slotsGrid');
         const badge = document.getElementById('slotsEstadoBadge');
         const hoyIso = toIsoLocal(new Date());
+        const diasInicio = Math.max(0, Number(DIAS_INICIO_VENTANA_DESDE_HOY) || 0);
         const diasVentana = Math.max(0, Number(DIAS_BLOQUEO_FAMILIA_DESDE_HOY) || 7);
-        const hastaVentanaIso = sumarDiasIso(hoyIso, diasVentana);
+        const desdeVentanaIso = sumarDiasIso(hoyIso, diasInicio);
+        const hastaVentanaIso = sumarDiasIso(desdeVentanaIso, diasVentana);
 
         if (!consultorio) {
             grid.innerHTML = `<div style="font-size:12px; color:#64748b;">Seleccione un consultorio.</div>`;
@@ -995,7 +999,7 @@
                 .filter(t =>
                     t.consultorio === consNorm &&
                     t.fechaIso &&
-                    t.fechaIso >= hoyIso &&
+                    t.fechaIso >= desdeVentanaIso &&
                     t.fechaIso <= hastaVentanaIso &&
                     !Number.isNaN(t.cantidad) &&
                     t.cantidad > 0
@@ -1005,7 +1009,7 @@
             if (!programacionesVentana.length) {
                 badge.innerText = "0 cupos";
                 limpiarSlotSeleccionado();
-                grid.innerHTML = `<div style="font-size:12px; color:#dc2626; font-weight:700;">No hay fechas programadas en los próximos ${diasVentana} días para ${consultorio}.</div>`;
+                grid.innerHTML = `<div style="font-size:12px; color:#dc2626; font-weight:700;">No hay fechas programadas en los ${diasVentana} días desde el ${aLatino(desdeVentanaIso)} para ${consultorio}.</div>`;
                 return;
             }
 
